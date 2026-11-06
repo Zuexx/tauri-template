@@ -4,6 +4,8 @@ description: TypeScript best practices. Use when reading or editing any .ts or .
 paths: ["**/*.ts", "**/*.tsx"]
 ---
 
+<!-- 改編自 cursor/plugins@2776ddd pstack/skills/typescript-best-practices（MIT，見 ../LICENSES/pstack-MIT.txt）。改動：拿掉 disable-model-invocation，讓 paths 在讀寫 .ts/.tsx 時自動套用。 -->
+
 # TypeScript best practices
 
 Apply the **type-system-discipline** principle skill first.

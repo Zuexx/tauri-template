@@ -1,0 +1,34 @@
+# TEMPLATE（只給範本自己，不會複製到新專案）
+
+## 用途
+快速開新的 Tauri 原型專案。技術棧與開發流程跟 Kumiko（`~/Documents/labs/ai-projects/kumiko`）一樣：Tauri 2 ＋ React ＋ TypeScript ＋ Vite ＋ pnpm，中英介面、前後端測試、e2e、CI 與發版、grill-me／pstack／next-session 技能。不含自動更新。
+
+## 開新專案
+```bash
+node ~/Documents/labs/ai-projects/tauri-template/scripts/new-project.mjs <目標資料夾> --name "<顯示名稱>" [--id <identifier>] [--no-install]
+```
+- 目標資料夾的名字就是專案代號（小寫英數與 `-`）；identifier 預設 `dev.zuexx.<代號去掉 ->`。
+- 目標資料夾已存在且不是空的就停止，不覆寫。
+- 會換掉 `tauri_template_lib`、`dev.zuexx.tauritemplate`、`Tauri Template`、`tauri-template`，版號歸 `0.1.0-beta.0`，然後 `git init -b main`、`pnpm install`、提交。
+- 換名與複製規則在 `scripts/newProject.ts`，測試在 `scripts/new-project.test.ts`。
+
+## 怎麼維護
+- Kumiko 有通用的改進（i18n、release、e2e、CI、技能）時，手動搬過來；Kumiko 專屬的東西不搬。
+- 範本裡一律用 `tauri-template` 系列的真實名稱，不用 `{{佔位}}`。
+- 搬完跑一次驗收（下面五項）。
+
+## 驗收
+1. 範本資料夾：`pnpm install`、`pnpm build`、`pnpm test`、`pnpm test:rust` 全過。
+2. `pnpm tauri dev` 開得起來。
+3. 用 new-project 產生測試專案：grep `tauri-template|tauri_template|Tauri Template|kumiko`（排除 node_modules、pnpm-lock.yaml）找不到；新專案 `pnpm build && pnpm test && pnpm test:rust` 全過；驗完刪掉。
+4. 範本 grep `kumiko`，只能出現在 TEMPLATE.md 與 `docs/specs/`。
+5. 提交。
+
+## 驗收紀錄
+2026-11-06（Sonnet 實作）：
+1. 範本：`pnpm install`、`pnpm build` 過；`pnpm test` 6 個檔案 43 個測試全過（含 `scripts/` 的 version 與 new-project 測試）；`pnpm test:rust` 5 個測試全過。
+2. `pnpm tauri dev`：Rust 編譯完成、`target/debug/tauri-template` 視窗程序啟動（沒親眼看畫面），然後關掉。
+3. new-project 試跑（`demo-app --name "Demo App"`）：grep 四個舊名稱＋kumiko 在新專案（排除 node_modules、pnpm-lock.yaml）找不到；新專案 `pnpm build` 過、`pnpm test` 36 個測試全過、`pnpm test:rust` 5 個測試全過；已刪掉測試專案。
+4. 範本 grep `kumiko`：只出現在 TEMPLATE.md 與 `docs/specs/`。
+5. 已 `git init -b main` 並提交，沒有遠端。
+- 沒驗到的：e2e（這台 Mac 跑不了，只做了 `tsc` 型別檢查）、CI 工作流程（沒推到 GitHub 跑過）、App 畫面（沒親眼看過）。

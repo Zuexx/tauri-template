@@ -1,0 +1,72 @@
+# Tauri Template
+
+用 Tauri 2 ＋ React ＋ TypeScript 快速開新原型專案的起點：介面中英切換、前後端測試、e2e 實測、CI 與發版流程都接好了。
+
+## 需要
+- [Node.js](https://nodejs.org/) 24 與 [pnpm](https://pnpm.io/) 11
+- [Rust](https://rustup.rs/)（stable）
+- macOS：Xcode 命令列工具；Windows：Microsoft C++ Build Tools 與 WebView2（Windows 11 已內建）
+
+## 啟動
+
+```bash
+pnpm install
+pnpm tauri dev
+```
+
+## 常用指令
+
+| 指令 | 用途 |
+| --- | --- |
+| `pnpm tauri dev` | 開發模式啟動（前端熱更新） |
+| `pnpm tauri build` | 在本機打包安裝檔 |
+| `pnpm build` | 型別檢查＋前端建置 |
+| `pnpm test` | 前端單元測試（vitest） |
+| `pnpm test:rust` | 後端測試（cargo test） |
+| `pnpm e2e [流程] [--no-build]` | 在真的 app 裡跑自動化流程（只有 Windows） |
+| `pnpm release` | 發布新版（見下方） |
+
+## 發布
+
+```bash
+git push origin main
+pnpm release            # 預設 beta 加一；也可 patch／minor／major／X.Y.Z-beta.N
+```
+
+`pnpm release` 會先跑全部測試，再更新 `package.json` 與 `Cargo.toml` 的版本，最後提交、打標籤並推送。標籤推上去後，GitHub Actions（`.github/workflows/release.yml`）會打包 macOS 通用版 `.dmg` 與 Windows `-setup.exe`，附到同一個 Release 上。推到 main 或開 PR 時，`test.yml` 會在 Windows 與 Mac 跑測試。
+
+## e2e（只有 Windows）
+
+Mac 的 WKWebView 沒有 WebDriver，所以 e2e 只能在 Windows 跑。
+
+1. `cargo install tauri-driver --locked`
+2. 下載和 WebView2 **同版本**的 Edge WebDriver：`https://msedgedriver.microsoft.com/<版本>/edgedriver_win64.zip`，把 `msedgedriver.exe` 放到 `e2e/.bin/`。
+3. `pnpm e2e`（`--no-build` 跳過編譯；可指定流程名稱，例如 `pnpm e2e smoke`）。
+
+測試版用另一個 identifier（`tauri.e2e.conf.json`）編譯到 `src-tauri/target/e2e`，設定與 WebView 資料和平常用的分開。截圖與記錄在 `e2e/out/<流程>/`。每個功能在 `e2e/flows/` 加一個流程檔（預設匯出 `async (ctx) => {…}`）。
+
+## 換圖示
+
+目前用 create-tauri-app 的預設圖示。準備一張 1024×1024 的 PNG：
+
+```bash
+pnpm tauri icon path/to/icon.png
+```
+
+## 資料夾結構
+
+```
+src/                 前端：React 19 + TypeScript
+  App.tsx            示範頁
+  i18n.ts, lang.ts   介面語言（tr("中文") 查 locales/en.ts）
+  *.ts / *.test.ts   純邏輯與測試
+src-tauri/src/       後端：Rust
+  commands.rs        後端指令（tr!／trf! 讓訊息跟著語言）
+  *_tests.rs         後端測試
+e2e/                 端對端實測：run.ts 執行器，flows/ 每個功能一個流程
+design/              介面 HTML 小樣
+docs/specs, plans    規格與計畫
+scripts/             release.ts 發版腳本
+.claude/skills/      grill-me、pstack、next-session
+PLAN.md, HANDOFF.md  開發規則與交接
+```

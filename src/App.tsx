@@ -1,0 +1,51 @@
+import { useState } from "react";
+import { invoke } from "@tauri-apps/api/core";
+import { loadLang, tr } from "./i18n";
+import { LANG_ORDER, langLabel, localeShort, switchLang, sysLang } from "./lang";
+import { cleanName } from "./hello";
+
+export default function App() {
+  const [name, setName] = useState("");
+  const [reply, setReply] = useState("");
+  const [error, setError] = useState("");
+  const [menu, setMenu] = useState(false);
+
+  async function hello() {
+    const n = cleanName(name);
+    if (n === null) return;
+    try {
+      setReply(await invoke<string>("hello", { name: n }));
+      setError("");
+    } catch (e) {
+      setReply("");
+      setError(String(e));
+    }
+  }
+
+  return (
+    <main className="app">
+      <div className="lang">
+        <button className="lang-btn" title={tr("介面語言")} onClick={() => setMenu(!menu)}>🌐 {localeShort()}</button>
+        {menu && (
+          <ul className="lang-menu">
+            {LANG_ORDER.map((l) => (
+              <li key={l}>
+                <button className={loadLang() === l ? "on" : ""} onClick={() => { setMenu(false); switchLang(l); }}>
+                  {langLabel(l, sysLang())}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+      <h1>Tauri Template</h1>
+      <p className="sub">{tr("用這個範本快速開新的原型專案")}</p>
+      <form className="row" onSubmit={(e) => { e.preventDefault(); void hello(); }}>
+        <input value={name} aria-label={tr("你的名字")} placeholder={tr("輸入名字")} onChange={(e) => setName(e.target.value)} />
+        <button type="submit">{tr("打招呼")}</button>
+      </form>
+      {reply && <p className="reply">{reply}</p>}
+      {error && <p className="error">{error}</p>}
+    </main>
+  );
+}

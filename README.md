@@ -67,6 +67,6 @@ e2e/                 端對端實測：run.ts 執行器，flows/ 每個功能一
 design/              介面 HTML 小樣
 docs/specs, plans    規格與計畫
 scripts/             release.ts 發版腳本
-.claude/skills/      grill-me、pstack、next-session
+.claude/skills/      grill-me、grilling（mattpocock）、poteto-mode 與劇本、原則（pstack）、next-session
 PLAN.md, HANDOFF.md  開發規則與交接
 ```

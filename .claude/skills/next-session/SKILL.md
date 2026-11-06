@@ -7,10 +7,11 @@ description: 階段完成時換新的 session 接手，省 token：寫好 HANDOF
 
 Claude 不能自己下 `/clear`，所以改成：寫交接 → 開新 session → 關掉舊的。
 
-## 1. 選下一個 session 的模型
-- **規劃與審查**（`/grill-me`、`/pstack 設計`、`/pstack 審查`、`/pstack 調查`、大型工作的計畫）→ `opus`。審查一律開新 session，不在實作的 session 裡做。
-- **實作**（`/pstack 實作`、`修錯`、`重構`、`效能`）→ `sonnet`
-- 不確定時看 `.claude/skills/pstack/SKILL.md` 的「路由」表格。
+## 1. 選下一個 session 的模型和技能
+- **技能**：問「做什麼」→ `grill-me`；其他（設計、實作、審查、修錯、調查）→ `poteto-mode`。這兩個都只能用斜線指令叫出來，所以新 session 會以 `/<技能>` 開頭。
+- **規劃與審查**（grill-me、poteto-mode 的設計與計畫、審查、調查）→ `opus`。審查一律開新 session，不在實作的 session 裡做。
+- **實作**（poteto-mode 劇本裡寫程式的那一步：Feature、Bug fix、Refactoring、Perf issue）→ `sonnet`
+- 規則的出處是 `.claude/skills/poteto-mode/SKILL.md` 的 **Sessions** 段。
 - 實作需要 Opus（跨很多模組的設計、難纏的並行或狀態問題、Sonnet 已經失敗兩次）→ **先停下來向 user 申請**，講清楚原因，user 核准才用 `opus`。
 
 ## 2. 寫交接
@@ -20,7 +21,7 @@ Claude 不能自己下 `/clear`，所以改成：寫交接 → 開新 session �
 ## 下一個 session（YYYY-MM-DD，模型：sonnet）
 - 目標：user 要的是什麼（一句話）
 - 現況：分支、有沒有沒提交的改動、測試結果（數字）
-- 下一步：要跑的指令，例如 `/pstack 實作 docs/specs/2026-11-06-xxx-design.md`
+- 下一步：劇本與步驟，例如「Feature 第 5 步：照 docs/plans/2026-11-06-xxx.md 實作，分支 feat/xxx」
 - 已定案：這次和 user 定下的決定（下一個 session 不能再問）
 - 注意：做到一半的地方、踩過的坑、還沒驗證的事
 ```
@@ -35,11 +36,11 @@ Claude 不能自己下 `/clear`，所以改成：寫交接 → 開新 session �
 在專案根目錄執行：
 
 ```bash
-node .claude/skills/next-session/scripts/next-session.mjs --model <opus|sonnet>
+node .claude/skills/next-session/scripts/next-session.mjs --model <opus|sonnet> --skill <poteto-mode|grill-me>
 ```
 
 - 依環境變數認出終端機，順序：herdr（`HERDR_ENV`）→ Orca（`ORCA_TERMINAL_HANDLE`）→ iTerm2（`ITERM_SESSION_ID`）→ Windows Terminal（`WT_SESSION`）。
-- 新分頁執行 `claude --model <模型> "讀 HANDOFF.md 最上面的「下一個 session」段落，照著做。"`
+- 新分頁執行 `claude --model <模型> "/<技能> 讀 HANDOFF.md 最上面的「下一個 session」段落，照著做。"`
 - 開成功才會關掉這個 session：約 4 秒後結束 claude（對話紀錄會留著，可用 `claude --resume` 找回），再關掉原本的分頁或窗格。Windows Terminal 會結束外層的 shell，分頁可能留下「程序已結束」的字樣。
 - 開失敗或認不出終端機時，目前的 session **不會關**，腳本會印出指令，把它給 user 自己貼。
 - 只想開新的、不關舊的：加 `--no-close`。想先看會做什麼：加 `--dry-run`。

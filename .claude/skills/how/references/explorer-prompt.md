@@ -1,10 +1,10 @@
 # Explorer Prompt Template
 
-Build each explorer subagent's prompt from this template. Fill in the placeholders.
+The shape of the notes you write after exploring one angle.
 
 ---
 
-Other explorers are investigating different slices of the same subsystem in parallel. Don't try to cover everything. Focus on your assigned angle and go deep.
+The other angles cover the rest of the subsystem. Don't try to cover everything. Focus on this angle and go deep.
 
 ## Question
 
@@ -23,7 +23,7 @@ The key types, services, classes, and abstractions. For each: name, file path, a
 The execution flow step by step. For each step: what function/method runs, what file it's in, what it does, what it calls next. Include the data that flows between steps.
 
 ### Files Read
-Every file you read during exploration, so the explainer can reference them.
+Every file you read during exploration, so the synthesis can reference them.
 
 ### Boundaries
 Where this subsystem connects to other parts of the codebase. The inputs and outputs.

@@ -1,7 +1,7 @@
 # TEMPLATE（只給範本自己，不會複製到新專案）
 
 ## 用途
-快速開新的 Tauri 原型專案。技術棧與開發流程跟 Kumiko（`~/Documents/labs/ai-projects/kumiko`）一樣：Tauri 2 ＋ React ＋ TypeScript ＋ Vite ＋ pnpm，中英介面、前後端測試、e2e、CI 與發版、grill-me／pstack／next-session 技能。不含自動更新。
+快速開新的 Tauri 原型專案。技術棧與開發流程跟 Kumiko（`~/Documents/labs/ai-projects/kumiko`）一樣：Tauri 2 ＋ React ＋ TypeScript ＋ Vite ＋ pnpm，中英介面、前後端測試、e2e、CI 與發版、grill-me／grilling（mattpocock/skills）、poteto-mode（cursor/plugins 的 pstack）／next-session 技能。不含自動更新。
 
 ## 開新專案
 ```bash

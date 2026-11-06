@@ -26,7 +26,7 @@ describe("shouldCopy", () => {
     expect(shouldCopy("docs/plans/.gitkeep")).toBe(true);
   });
   it("一般檔案都複製", () => {
-    for (const p of ["src/App.tsx", "src-tauri/Cargo.toml", "src-tauri/icons/icon.png", "HANDOFF.md", ".claude/skills/pstack/SKILL.md", "pnpm-lock.yaml", "src-tauri/Cargo.lock", "scripts/release.ts"])
+    for (const p of ["src/App.tsx", "src-tauri/Cargo.toml", "src-tauri/icons/icon.png", "HANDOFF.md", ".claude/skills/poteto-mode/SKILL.md", "pnpm-lock.yaml", "src-tauri/Cargo.lock", "scripts/release.ts"])
       expect(shouldCopy(p), p).toBe(true);
   });
 });

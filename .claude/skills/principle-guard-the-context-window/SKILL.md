@@ -1,6 +1,6 @@
 ---
 name: principle-guard-the-context-window
-description: "Apply when context is filling up: large outputs, long files, repeated reads, fan-out planning. Route bulk to subagents; keep summaries in the main thread, not raw payloads."
+description: "Apply when context is filling up: large outputs, long files, repeated reads, fan-out planning. Hand bulk work to a fresh session via /next-session; keep summaries in files, not raw payloads."
 disable-model-invocation: true
 ---
 
@@ -10,3 +10,4 @@ disable-model-invocation: true
 
 **Pattern:**
 - **Size phases and cap scope.** Limit files per phase, set turn budgets, account for mechanism costs.
+- **Hand off at phase boundaries.** This project spawns no subagents. When a phase ends or context fills, write the HANDOFF.md section and continue in a fresh session with the **next-session** skill.

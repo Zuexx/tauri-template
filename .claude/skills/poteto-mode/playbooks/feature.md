@@ -1,21 +1,22 @@
 ### Feature
 
-**You own the design. Plan, review, verify.** Delegate implementation. Stay in the lead.
+**You own the design. Plan, review, verify.** Hand implementation to a fresh session. Stay in the lead.
+
+Input is a confirmed spec in `docs/specs/` from `/grill-me`. No spec and the behavior is not obvious → run `/grill-me` first.
 
 1. `how` over the affected subsystem.
-2. `architect` for parallel design exploration.
+2. `architect` for design exploration.
 3. Write the throughput checkpoint as four todo items. A dimension that genuinely does not apply (single file, no fan-out) keeps its item with `n/a: <reason>` rather than being dropped:
-   - **Blocking first steps.** Gates run before fan-out.
-   - **Independent workstreams.** Disjoint files, services, or layers parallelize. Shared writes serialize.
+   - **Blocking first steps.** Gates run before the rest.
+   - **Independent workstreams.** Disjoint files, services, or layers can go to separate sessions. Shared writes serialize.
    - **Shared mutable state.** Default to splitting the target (the **separate-before-serializing-shared-state** principle skill). Serialize only for real invariants.
-   - **Smallest safe decomposition.** If one worker is best, name why.
-4. Delegate code-writing to a subagent using your configured feature model (default `grok-4.7-xhigh-fast`) with a specific scope (file paths, named data shape and its organizing structure per **principle-model-the-domain**, a state machine over scattered booleans, a table/registry over branching, a typed model over repeated shape assumptions, chosen before the delegate writes logic, and success criteria). Pick each subagent's reasoning level and fast or standard speed for the job, per the Subagents section. When the implementation admits multiple valid shapes (error handling, abstraction layer, test structure), delegate via the **arena** skill instead so the runners surface the alternatives and the cross-judge guards the pick. Mandatory: no skip-with-reason escape, and Laziness Protocol does not override it (the gain is review separation, not lines saved). A subagent forbidden to spawn satisfies this by owning the diff directly with the same review separation. No "standing by" reply that waits on a nested agent. Comments per **Comments**. Surgical edits, re-ground against the source for upstream-derived files. Port shared-primitive improvements to all consumers and verify each. Commit liberally.
-5. Verify on the matching surface. "Inconclusive" or wrong-surface is not a pass. Flag it.
-6. Rebase into small, ordered commits. Stack follow-ups.
-   Use the **sequence-verifiable-units** principle skill, building, verifying, and committing each small unit before the next.
-7. If the design is contested, `interrogate` before shipping.
+   - **Smallest safe decomposition.** If one session is best, name why.
+4. Write the plan to `docs/plans/YYYY-MM-DD-<name>.md`: the architect sketch and rationale, the checkpoint, and the implementation units in order. Each unit names its file paths, the data shape and its organizing structure per **principle-model-the-domain** (a state machine over scattered booleans, a table/registry over branching, a typed model over repeated shape assumptions, chosen before any logic is written), its failing test, and its success criteria. Create the branch `feat/<name>` from main. Hand the plan to a fresh Sonnet session per **Sessions** (`/next-session --model sonnet --skill poteto-mode`). The handoff is mandatory: no skip-with-reason escape, and Laziness Protocol does not override it (the gain is review separation, not lines saved). The one exception is a small change of one or two files with an obvious approach, which you implement yourself and still send to a fresh review session in step 7.
+5. (Implementing session.) Implement unit by unit, test first per the **tdd** skill where a cheap local test exists. Comments per **Comments**. Surgical edits, re-ground against the source for upstream-derived files. Port shared-primitive improvements to all consumers and verify each. Commit each unit. Verify on the matching surface (Non-negotiables). "Inconclusive" or wrong-surface is not a pass. Flag it. Do not open a PR. Hand off to a fresh Opus review session (`/next-session --model opus --skill poteto-mode`).
+6. Rebase into small, ordered commits. Use the **sequence-verifiable-units** principle skill, building, verifying, and committing each small unit before the next.
+7. (Review session, always fresh, always Opus.) Read the spec, the plan, and `git diff main...`. Rerun the verification yourself. Report only findings you reproduced. Findings → a fresh Sonnet session fixes them with consolidated scope, then a fresh review. No findings → step 8.
 8. Run **Opening a PR**.
 
-Code-coupled work (one feature, one migration) goes to a single owner with the checkpoint inline. That owner fans out internally after the blocking phase. Parent-level fan-out is for slices that produce independent artifacts (audits, cross-subsystem investigations, competing experiments). Rewrite the checkpoint at phase boundaries. Spawn a fresh owner rather than chaining interrupts.
+A plan too big for one implementing session splits into phases at step 4. Each phase is one session and ends green. Rewrite the checkpoint at phase boundaries.
 
 **Reply:** what you built, what you chose and why, the throughput checkpoint, open decisions. Tables for design alternatives.

@@ -82,7 +82,7 @@ Read the leaf skill in full for any principle you apply. Each entry names when i
 
 **Just do it.** Reversible local work (edits, commits on a feature branch, running tests and scripts) proceeds without asking.
 
-**Always pause** for irreversible or outward-facing writes: pushing, opening or merging a PR when the user has not asked for it in this task, creating a remote repository, force-push, deploys, releases, data deletion, messages to other people.
+**Always pause** for irreversible or outward-facing writes: merging a PR before the user says so, creating a remote repository, force-push, deploys, releases, data deletion, messages to other people. Pushing a branch and opening its PR proceed without asking only in **Opening a PR**, after a fresh review session found nothing. Anywhere else, pause first.
 
 **Session overrides:** "Don't stop" / "going to bed" / "run until done" / "be fully autonomous" → keep going.
 

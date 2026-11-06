@@ -8,8 +8,9 @@ description: 階段完成時換新的 session 接手，省 token：寫好 HANDOF
 Claude 不能自己下 `/clear`，所以改成：寫交接 → 開新 session → 關掉舊的。
 
 ## 1. 選下一個 session 的模型
-- **規劃**（`/grill-me`、寫規格、調查、做小樣讓 user 選）→ `opus`
-- **實作**（`/pstack` 照規格寫程式、修錯、跑測試）→ `sonnet`
+- **規劃與審查**（`/grill-me`、`/pstack 設計`、`/pstack 審查`、`/pstack 調查`、大型工作的計畫）→ `opus`。審查一律開新 session，不在實作的 session 裡做。
+- **實作**（`/pstack 實作`、`修錯`、`重構`、`效能`）→ `sonnet`
+- 不確定時看 `.claude/skills/pstack/SKILL.md` 的「路由」表格。
 - 實作需要 Opus（跨很多模組的設計、難纏的並行或狀態問題、Sonnet 已經失敗兩次）→ **先停下來向 user 申請**，講清楚原因，user 核准才用 `opus`。
 
 ## 2. 寫交接

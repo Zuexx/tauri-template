@@ -1,6 +1,6 @@
 ---
 name: grill-me
-description: 動手前把一個功能、改動或想法問到底，問完寫成規格交給 /pstack。user 說「grill me」「拷問我」「問清楚再做」時用。
+description: 決定「做什麼」：動手前把一個功能、改動或想法的需求、範圍、畫面選擇問到底，寫成規格交給 /pstack。user 說「grill me」「拷問我」「問清楚再做」時用。程式怎麼設計、怎麼做是 /pstack 的事。
 disable-model-invocation: true
 ---
 
@@ -10,6 +10,12 @@ disable-model-invocation: true
 
 ## 目標
 和 user 對要做的東西達成**共同理解**，什麼都不默默假設。問完產出一份規格，交給 `/pstack` 去做。這個階段不寫程式。
+
+## 職掌（和 pstack 分開）
+- **這裡管「做什麼」**：為什麼做、範圍、反目標、行為、畫面選哪個小樣、怎樣算驗收。
+- **pstack 管「怎麼做」**：資料結構、型別、模組怎麼拆、測試怎麼寫，都不在這裡問、也不寫進規格。規格寫的是 user 看得到的行為，不是實作。
+- pstack 途中發現規格缺了產品或畫面的決定，會交回這裡補；補完只改規格裡那一段，不重問已定案的事。
+- 只讀這個檔，不要讀 pstack 的劇本或原則。
 
 ## 模型
 規劃用 **Opus**。如果你是 Sonnet，先告訴 user，建議用 `/next-session` 換成 Opus 再問。
@@ -52,4 +58,6 @@ disable-model-invocation: true
 前沿空了（每個分支都走過）才算問完。然後：
 1. 寫規格 `docs/specs/YYYY-MM-DD-<名稱>-design.md`，沿用現有格式：為什麼做、目標、預設（標出哪些是我的決定）、不做、反目標、行為、怎麼驗。
 2. 請 user 確認規格。**user 確認前不動手。**
-3. 確認後在 PLAN.md 記一行定案，然後用 `/next-session --model sonnet` 交接，下一步寫 `/pstack 實作 <規格檔>`。
+3. 確認後在 PLAN.md 記一行定案，然後交接：
+   - 一般功能（跨函式邊界、有新狀態或新指令）：`/next-session --model opus`，下一步寫 `/pstack 設計 <規格檔>`。
+   - 小改動（一兩個檔、做法明顯）：`/next-session --model sonnet`，下一步寫 `/pstack 實作 <規格檔>`。

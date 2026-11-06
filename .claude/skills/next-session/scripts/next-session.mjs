@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // 開一個新的 Claude Code session 接手 HANDOFF.md，然後關掉目前這個。
-// 用法：node next-session.mjs --model <opus|sonnet> [--no-close] [--dry-run]
+// 用法：node next-session.mjs --model <opus|sonnet> --skill <poteto-mode|grill-me> [--no-close] [--dry-run]
 import { spawn, spawnSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -18,10 +18,16 @@ if (!["opus", "sonnet"].includes(model)) {
   console.error("要指定 --model opus（規劃）或 --model sonnet（實作）");
   process.exit(2);
 }
+const skill = opt("--skill");
+if (!["poteto-mode", "grill-me"].includes(skill)) {
+  console.error("要指定 --skill poteto-mode（怎麼做）或 --skill grill-me（做什麼）");
+  process.exit(2);
+}
 const dryRun = flag("--dry-run");
 const close = !flag("--no-close");
 const cwd = process.cwd();
-const prompt = "讀 HANDOFF.md 最上面的「下一個 session」段落，照著做。";
+// 兩個技能都只能用斜線指令叫出來（disable-model-invocation），所以把指令放在第一句。
+const prompt = `/${skill} 讀 HANDOFF.md 最上面的「下一個 session」段落，照著做。`;
 const env = process.env;
 const isWin = process.platform === "win32";
 

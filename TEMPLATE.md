@@ -1,7 +1,7 @@
 # TEMPLATE（只給範本自己，不會複製到新專案）
 
 ## 用途
-快速開新的 Tauri 原型專案。技術棧與開發流程跟 Kumiko（`~/Documents/labs/ai-projects/kumiko`）一樣：Tauri 2 ＋ React ＋ TypeScript ＋ Vite ＋ pnpm，中英介面、前後端測試、e2e、CI 與發版、grill-me／pstack／next-session 技能。不含自動更新。
+快速開新的 Tauri 原型專案。技術棧與開發流程跟 Kumiko（`~/Documents/labs/ai-projects/kumiko`）一樣：Tauri 2 ＋ React ＋ TypeScript ＋ Vite ＋ pnpm，中英介面、前後端測試、e2e、CI 與發版、grill-me／grilling（mattpocock/skills）、poteto-mode（cursor/plugins 的 pstack）／next-session 技能。不含自動更新。
 
 ## 開新專案
 ```bash
@@ -16,6 +16,7 @@ node ~/Documents/labs/ai-projects/tauri-template/scripts/new-project.mjs <目標
 - Kumiko 有通用的改進（i18n、release、e2e、CI、技能）時，手動搬過來；Kumiko 專屬的東西不搬。
 - 範本裡一律用 `tauri-template` 系列的真實名稱，不用 `{{佔位}}`。
 - 搬完跑一次驗收（下面五項）。
+- 範本自己的改動：從 main 切分支，做完用 `--no-ff` 合回 main，不開 PR。PLAN.md 裡「開 PR、user 說合才合」的流程是給用範本開的新專案用的。
 
 ## 驗收
 1. 範本資料夾：`pnpm install`、`pnpm build`、`pnpm test`、`pnpm test:rust` 全過。

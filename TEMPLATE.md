@@ -16,6 +16,7 @@ node ~/Documents/labs/ai-projects/tauri-template/scripts/new-project.mjs <目標
 - Kumiko 有通用的改進（i18n、release、e2e、CI、技能）時，手動搬過來；Kumiko 專屬的東西不搬。
 - 範本裡一律用 `tauri-template` 系列的真實名稱，不用 `{{佔位}}`。
 - 搬完跑一次驗收（下面五項）。
+- 範本自己的改動：從 main 切分支，做完用 `--no-ff` 合回 main，不開 PR。PLAN.md 裡「開 PR、user 說合才合」的流程是給用範本開的新專案用的。
 
 ## 驗收
 1. 範本資料夾：`pnpm install`、`pnpm build`、`pnpm test`、`pnpm test:rust` 全過。

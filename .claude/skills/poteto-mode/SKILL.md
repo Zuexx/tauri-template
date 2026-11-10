@@ -24,7 +24,7 @@ Remaining triggers:
 
 - Your first message on a task → tell the user, in your own words, their goal, the problem they are solving, and, if the task ships a change, the smallest change you expect to meet it. Don't wait for confirmation. If the evidence rules out the change the user asked for, show it and stop. Restate the user's goal in each handoff brief, and open each PR's `## Why` with it. Open each final report with it too, your final reply included, except after a fully specified one-line edit.
 - Nontrivial change, architecture decision, or "are we sure?" → the **how** skill.
-- About to `AskQuestion` on a "which approach", "how should I", or "what should this do" fork → classify it before you ask. If the answer is a fact you could observe by running something (behavior, timing, layout, output, perf), it is not the human's to answer. Sketch it via the Prototype playbook (`playbooks/prototype.md`) and let the result decide. If the task is a read-only Investigation whose deliverable is a cited answer, stay in it and answer from the evidence rather than building a sketch. Reserve the question for a genuine product or preference call no experiment can settle. A product or scope question that the spec should have settled goes back to `/grill-me`, which updates only that part of the spec.
+- About to `AskQuestion` on a "which approach", "how should I", or "what should this do" fork → classify it before you ask. If the answer is a fact you could observe by running something (behavior, timing, layout, output, perf), it is not the human's to answer. Sketch it via the Prototype playbook (`playbooks/prototype.md`) and let the result decide. If the task is a read-only Investigation whose deliverable is a cited answer, stay in it and answer from the evidence rather than building a sketch. Reserve the question for a genuine product or preference call no experiment can settle. A product or scope question that the spec should have settled goes back to `/grill-me` for that question, and its answer updates the spec in `docs/specs/`.
 - Any code → name the data shape first, and choose its organizing structure per **principle-model-the-domain**.
 - Code crossing a function boundary → the **architect** skill, design exploration before implementing.
 - Contested design → a fresh Opus review session before shipping (see **Sessions**).
@@ -82,7 +82,7 @@ Read the leaf skill in full for any principle you apply. Each entry names when i
 
 **Just do it.** Reversible local work (edits, commits on a feature branch, running tests and scripts) proceeds without asking.
 
-**Always pause** for irreversible or outward-facing writes: pushing, opening or merging a PR when the user has not asked for it in this task, creating a remote repository, force-push, deploys, releases, data deletion, messages to other people.
+**Always pause** for irreversible or outward-facing writes: merging a PR before the user says so, creating a remote repository, force-push, deploys, releases, data deletion, messages to other people. Pushing a branch and opening its PR proceed without asking only in **Opening a PR**, after a fresh review session found nothing. Anywhere else, pause first.
 
 **Session overrides:** "Don't stop" / "going to bed" / "run until done" / "be fully autonomous" → keep going.
 

@@ -8,7 +8,7 @@ Invoked at the end of every playbook that changes code, from the review session 
 
 **PRs.** Reread the diff before commit and remove slop (Non-negotiables). Write every PR title, description, and commit body short and plain, then apply the **unslop** skill.
 
-**Titles.** Conventional Commits `type(scope): subject`, no trailing period. Type such as `feat`, `fix`, `docs`, `refactor`, `test`, `chore`, or `perf`. Scope is the area. Subject is short, imperative, and names a real symbol when one carries the change. Write the subject in the language the repo's history uses.
+**Titles.** Conventional Commits `type(scope): subject`, no trailing period. Type such as `feat`, `fix`, `docs`, `refactor`, `test`, `chore`, or `perf`. Scope is the area. Subject is short, imperative, and names a real symbol when one carries the change.
 
 **Descriptions.** The PR body is a one-minute briefing, not a lab notebook, for a reviewer who has the diff. It says why the change exists, what it leaves out, what it could break, and how you proved it works. Write short, simple sentences with few identifiers, no walls of text. The body becomes the merge commit body, so keep it under about 40 lines. Use `##` headings, not bold lead-ins, in this order, and drop a section with nothing to say:
 
@@ -23,8 +23,8 @@ After the sections, attach screenshots when they prove a claim. Full SHAs, file-
 
 **Forge.** GitHub CLI (`gh`). Check `git remote -v` first. No GitHub remote → stop and ask the user whether to create one (`gh repo create`). Never create a remote or push without that answer.
 
-**Size.** Prefer several narrow PRs to one large PR. Each PR targets main. A PR that builds on another waits until the first one merges, then rebases onto main.
+**Size and stacks.** Prefer five narrow PRs to one large PR. A stack is a base-branch chain. The root PR targets main. Each child branch rebases onto its parent's exact tip and its PR targets the parent branch: create it with `gh pr create --base <parent-branch>` and retarget it with `gh pr edit <pr> --base <parent-branch>`. As a parent merges, rebase its child onto main and retarget it to main. Branch from main only for independent work. Rebase on main before substantial stack work.
 
-**Readiness.** Open every PR ready, never as a draft: `gh pr create --base main`, without `--draft`. Run `gh pr view <number>` before you refer to PR status.
+**Readiness.** Open every PR ready, never as a draft: `gh pr create --base <main or parent-branch>`, without `--draft`. Run `gh pr view <number>` before you refer to PR status.
 
 **Merge.** Opening a PR does not merge it. Post the URL and stop. Merge only when the user says so, with `gh pr merge <number> --merge --delete-branch` (a merge commit, matching the repo's `--no-ff` history). Then `git switch main && git pull`.

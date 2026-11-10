@@ -1,7 +1,7 @@
 # TEMPLATE（只給範本自己，不會複製到新專案）
 
 ## 用途
-快速開新的 Tauri 原型專案。技術棧與開發流程跟 Kumiko（`~/Documents/labs/ai-projects/kumiko`）一樣：Tauri 2 ＋ React ＋ TypeScript ＋ Vite ＋ pnpm，中英介面、前後端測試、e2e、CI 與發版、grill-me／grilling（mattpocock/skills）、poteto-mode（cursor/plugins 的 pstack）／next-session 技能。不含自動更新。
+快速開新的 Tauri 原型專案。技術棧與開發流程跟 Kumiko（`~/Documents/labs/ai-projects/kumiko`）一樣：Tauri 2 ＋ React ＋ TypeScript ＋ Vite ＋ pnpm，中英介面、前後端測試、e2e、CI、grill-me／grilling（mattpocock/skills）、poteto-mode（cursor/plugins 的 pstack）／next-session 技能。不含發版與自動更新。
 
 ## 開新專案
 ```bash
@@ -13,10 +13,11 @@ node ~/Documents/labs/ai-projects/tauri-template/scripts/new-project.mjs <目標
 - 換名與複製規則在 `scripts/newProject.ts`，測試在 `scripts/new-project.test.ts`。
 
 ## 怎麼維護
-- Kumiko 有通用的改進（i18n、release、e2e、CI、技能）時，手動搬過來；Kumiko 專屬的東西不搬。
+- Kumiko 有通用的改進（i18n、e2e、CI、技能）時，手動搬過來；Kumiko 專屬的東西不搬。
 - 範本裡一律用 `tauri-template` 系列的真實名稱，不用 `{{佔位}}`。
 - 搬完跑一次驗收（下面五項）。
-- 範本自己的改動：從 main 切分支，做完用 `--no-ff` 合回 main，不開 PR。PLAN.md 裡「開 PR、user 說合才合」的流程是給用範本開的新專案用的。
+- 範本自己的改動也照 PLAN.md 的流程：從 main 切 `feat/<名稱>`，開 PR（`gh pr create`），user 說合才合（`gh pr merge --merge`）。
+- 範本不帶發版。新專案要發版時，從 Kumiko 抄 `.github/workflows/release.yml`、`scripts/release.ts`、`scripts/version.ts`、`scripts/version.test.ts`、`docs/release-notes-header.md`，並在 `package.json` 加 `"release": "node scripts/release.ts"`。
 
 ## 驗收
 1. 範本資料夾：`pnpm install`、`pnpm build`、`pnpm test`、`pnpm test:rust` 全過。

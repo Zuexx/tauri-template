@@ -11,6 +11,8 @@ UI 效果優先於功能數量。每個畫面先出小樣讓 user 選，user 之
 - 觀感相關的改動仍要截圖給 user 確認
 - 工作流程：技能用上游原版（grill-me、grilling 來自 mattpocock/skills；poteto-mode 與它的劇本、原則來自 cursor/plugins 的 pstack），只改了「不派子代理」和這個專案的驗證方式。原本派子代理的地方，一律寫進 HANDOFF.md 再用 `/next-session` 換新 session
   1. `/grill-me`（Opus）：問清楚「做什麼」。問完寫規格 `docs/specs/YYYY-MM-DD-<名稱>-design.md`（為什麼做、目標、不做、反目標、行為、怎麼驗），user 確認後才往下
+     - 問完前檢查這些分支都走過：為什麼做（user 現在卡在哪）、範圍與不做、反目標（資料遺失、狀態壞掉、介面卡死）、入口（工具列、右鍵、設定頁、快捷鍵）、失敗與邊界（沒網路、空資料、大量資料、Windows 與 Mac 差異）、能不能復原、預設值與設定選項、介面文字的英文、怎麼驗（vitest／Rust 測試／e2e 各測什麼，哪些要真帳號只能 user 驗）
+     - 碰到畫面的決定做 `design/<名稱>.html` 小樣（A／B／C），不用文字描述版面
   2. `/poteto-mode` Feature 第 1–4 步（Opus）：how 摸清現況、architect 比兩種設計、寫計畫 `docs/plans/`、切分支
   3. Feature 第 5–6 步（Sonnet，新 session）：照計畫 TDD 一個單位一個提交，不開 PR
   4. Feature 第 7–8 步（Opus，一律新 session）：審查，只報重跑出來的發現；有發現交回新的 Sonnet session 修，沒發現就開 PR

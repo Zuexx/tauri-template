@@ -37,8 +37,8 @@ node ~/Documents/labs/ai-projects/tauri-template/scripts/new-project.mjs <目標
 
 2026-11-10（Sonnet 實作）：
 1. 範本：`pnpm install`、`pnpm build` 過；`pnpm test` 5 個檔案 31 個測試全過；`pnpm test:rust` 5 個測試全過。
-2. `pnpm tauri dev`：預設的 1420 埠被別的專案的 vite 佔住，改用 `--config` 把 devUrl 與 vite 換到 1430 埠。視窗開起來，英文畫面正常（Tauri Template 標題、名字輸入框、Say hello 按鈕、右上角 EN 切換）。中文畫面沒截到：切語言需要輔助使用權限，系統跳出授權視窗，沒有授權。沒有看到觀感問題。
+2. `pnpm tauri dev`：預設的 1420 埠被別的專案的 vite 佔住，改用 `--config` 把 devUrl 與 vite 換到 1430 埠。視窗開起來，英文畫面正常（Tauri Template 標題、名字輸入框、Say hello 按鈕、右上角 EN 切換）。中文畫面用啟動參數 `-AppleLanguages "(zh-TW)"` 讓 app 以繁中開起來（點切換鈕需要輔助使用權限，沒有授權），標題、輸入框、「打招呼」按鈕、右上角「中文」都正常。沒有看到觀感問題。
 3. new-project 試跑（`demo-app --name "Demo App"`）：grep 四個舊名稱＋kumiko 在新專案（排除 node_modules、pnpm-lock.yaml）找不到；新專案沒有 `release.yml`（`.github/workflows/` 只有 `test.yml`）；新專案 `pnpm build` 過、`pnpm test` 24 個測試全過、`pnpm test:rust` 5 個測試全過；已刪掉測試專案。發現新專案會多一個空的 `scripts/` 資料夾（沒有被 git 追蹤，沒修）。
 4. 範本 grep：`release` 只剩 `src-tauri/Cargo.toml` 的 `[profile.release]`、`src-tauri/src/main.rs` 的註解、TEMPLATE.md 的「從 Kumiko 抄」那條；`version.ts|release-notes` 只剩 TEMPLATE.md 那條；`kumiko` 只出現在 TEMPLATE.md、`docs/specs/`、`docs/plans/`（計畫與設計草稿提到它）。
 - CI：test.yml 已在 GitHub 跑過，run 42741423962（main，PR #1 合併後）macos-latest、windows-latest 都通過；本次 PR 的 run 編號：（開 PR 後補）。
-- 沒驗到的：e2e（這台 Mac 跑不了）、中文畫面、安裝檔打包（本次刻意不驗）。
+- 沒驗到的：e2e（這台 Mac 跑不了）、點語言切換鈕（只驗了英、中兩種啟動語言）、安裝檔打包（本次刻意不驗）。

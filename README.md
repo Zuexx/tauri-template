@@ -1,6 +1,6 @@
 # Tauri Template
 
-用 Tauri 2 ＋ React ＋ TypeScript 快速開新原型專案的起點：介面中英切換、前後端測試、e2e 實測、CI 與發版流程都接好了。
+用 Tauri 2 ＋ React ＋ TypeScript 快速開新原型專案的起點：介面中英切換、前後端測試、e2e 實測、CI 都接好了。
 
 ## 需要
 - [Node.js](https://nodejs.org/) 24 與 [pnpm](https://pnpm.io/) 11
@@ -24,16 +24,10 @@ pnpm tauri dev
 | `pnpm test` | 前端單元測試（vitest） |
 | `pnpm test:rust` | 後端測試（cargo test） |
 | `pnpm e2e [流程] [--no-build]` | 在真的 app 裡跑自動化流程（只有 Windows） |
-| `pnpm release` | 發布新版（見下方） |
 
-## 發布
+## CI
 
-```bash
-git push origin main
-pnpm release            # 預設 beta 加一；也可 patch／minor／major／X.Y.Z-beta.N
-```
-
-`pnpm release` 會先跑全部測試，再更新 `package.json` 與 `Cargo.toml` 的版本，最後提交、打標籤並推送。標籤推上去後，GitHub Actions（`.github/workflows/release.yml`）會打包 macOS 通用版 `.dmg` 與 Windows `-setup.exe`，附到同一個 Release 上。推到 main 或開 PR 時，`test.yml` 會在 Windows 與 Mac 跑測試。
+推到 main 或開 PR 時，`.github/workflows/test.yml` 會在 Windows 與 Mac 跑 `pnpm build`、`pnpm test`、`pnpm test:rust`。e2e 不在 CI 跑。
 
 ## e2e（只有 Windows）
 
@@ -66,7 +60,6 @@ src-tauri/src/       後端：Rust
 e2e/                 端對端實測：run.ts 執行器，flows/ 每個功能一個流程
 design/              介面 HTML 小樣
 docs/specs, plans    規格與計畫
-scripts/             release.ts 發版腳本
 .claude/skills/      grill-me、grilling（mattpocock）、poteto-mode 與劇本、原則（pstack）、next-session
 PLAN.md, HANDOFF.md  開發規則與交接
 ```

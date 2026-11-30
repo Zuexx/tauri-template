@@ -4,8 +4,7 @@ import { createElement, type ReactElement } from "react";
 import { EN } from "./locales/en";
 import { dateLocale, getLocale, loadLang, resolveLocale, saveLang, setLocale, tr, trk, trn, trParts } from "./i18n";
 
-// 測試專用的句子：放進英文表會被 coverage 測試當成「用不到」，所以只在這個檔案裡暫時加進去
-const FIXTURE: Record<string, string> = {
+const SENTENCES_ONLY_IN_THIS_TEST: Record<string, string> = {
   "擷取": "Fetch",
   "暫存@@stage": "Stage",
   "{n} 個檔案": "{n} file|{n} files",
@@ -14,7 +13,7 @@ const FIXTURE: Record<string, string> = {
   "把 {s} 合併進 {t}": "Merge {s} into {t}",
   "{t} 沒有自己的新提交，會直接**往前移**到 {s} 的位置（快轉），不產生合併提交。": "{t} has no new commits of its own, so it simply **moves forward** to {s} (fast-forward) without a merge commit.",
 };
-beforeAll(() => Object.assign(EN, FIXTURE));
+beforeAll(() => Object.assign(EN, SENTENCES_ONLY_IN_THIS_TEST));
 
 afterEach(() => setLocale("zh"));
 

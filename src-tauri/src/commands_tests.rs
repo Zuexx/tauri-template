@@ -1,4 +1,3 @@
-// 測試不切換全域語言（平行執行會互相影響），一律是中文。
 use crate::commands::hello;
 
 #[test]

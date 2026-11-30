@@ -1,5 +1,3 @@
-// 在真的 app 裡跑實測流程並截圖：node e2e/run.ts [--no-build] [流程名稱…]
-// 測試版用另一個 identifier 編譯（設定、WebView 資料都和平常用的分開），輸出放在 e2e/out/<流程>/。
 import { spawn, execSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
@@ -7,7 +5,6 @@ import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { Session, sleep } from "./wd.ts";
 
-// 實測用的暫存目錄
 const ROOT = join(tmpdir(), "tauri-template-e2e");
 const HERE = import.meta.dirname;
 const PROJECT = resolve(HERE, "..");
@@ -17,17 +14,14 @@ const APP = join(TARGET, "debug", process.platform === "win32" ? `${APP_NAME}.ex
 const DRIVER = join(HERE, ".bin", process.platform === "win32" ? "msedgedriver.exe" : "msedgedriver");
 const OUT = join(HERE, "out");
 const PORT = 4444;
+const ANIMATION_MS = 250;
 const CONFIG = join(HERE, "tauri.e2e.conf.json");
 
 export interface Ctx {
   s: Session;
-  /** 存一張截圖，檔名依序編號 */
   shot(name: string): Promise<void>;
-  /** 清空設定、介面固定中文（不看系統語言）後重新載入 */
   open(): Promise<void>;
-  /** 改幾個設定（localStorage）後重新載入 */
   prefs(kv: Record<string, string>): Promise<void>;
-  /** 清空設定回到初始畫面 */
   reset(): Promise<void>;
   log(msg: string): void;
 }
@@ -67,7 +61,7 @@ for (const name of flows) {
   const lines: string[] = [];
   const s = await Session.start(`http://127.0.0.1:${PORT}`, APP);
   const shot = async (label: string) => {
-    await sleep(250); // 等動畫
+    await sleep(ANIMATION_MS);
     writeFileSync(join(dir, `${String(++n).padStart(2, "0")}-${label}.png`), await s.screenshot());
   };
   const reset = async () => {

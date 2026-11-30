@@ -1,3 +1,5 @@
+/// <reference types="node" />
+import { readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { checkSlug, defaultIdentifier, renameText, shouldCopy } from "./newProject";
 
@@ -28,6 +30,23 @@ describe("shouldCopy", () => {
   it("一般檔案都複製", () => {
     for (const p of ["src/App.tsx", "src-tauri/Cargo.toml", "src-tauri/icons/icon.png", "HANDOFF.md", "PLAN.md", "pnpm-lock.yaml", "src-tauri/Cargo.lock", "e2e/run.ts"])
       expect(shouldCopy(p), p).toBe(true);
+  });
+});
+
+describe("新專案帶著 lint", () => {
+  const templateFiles = readdirSync(".", { recursive: true, withFileTypes: true })
+    .filter((e) => e.isFile())
+    .map((e) => `${e.parentPath}/${e.name}`.replace(/^\.\//, "").replaceAll("\\", "/"))
+    .filter((p) => !p.startsWith("node_modules/") && !p.includes("/target/") && !p.startsWith(".git/"));
+  it("複製 lint 規則、eslint.config.ts、clippy.toml 和 pre-commit", () => {
+    for (const p of ["lint/niwa/config.ts", "lint/niwa/rules/no-comments.ts", "lint/niwa/rust-comments.ts", "eslint.config.ts", "src-tauri/clippy.toml", ".githooks/pre-commit"]) {
+      expect(templateFiles, p).toContain(p);
+      expect(shouldCopy(p), p).toBe(true);
+    }
+  });
+  it("凍結檔不複製：新專案從 0 個違規開始", () => {
+    expect(shouldCopy("eslint-suppressions.json")).toBe(false);
+    expect(shouldCopy("src-tauri/rust-comments-suppressions.json")).toBe(false);
   });
 });
 

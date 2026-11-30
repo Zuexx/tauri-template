@@ -1,4 +1,3 @@
-// 啟動 → 打招呼（中文）→ 🌐 切英文 → 介面與後端訊息都變英文
 import type { Ctx } from "../run.ts";
 import { expect } from "../expect.ts";
 import { sleep } from "../wd.ts";

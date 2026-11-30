@@ -12,6 +12,7 @@ node ~/Documents/labs/ai-projects/tauri-template/scripts/new-project.mjs <目標
 - 會換掉 `tauri_template_lib`、`dev.zuexx.tauritemplate`、`Tauri Template`、`tauri-template`，版號歸 `0.1.0-beta.0`，然後 `git init -b main`、`pnpm install`、提交。
 - 換名與複製規則在 `scripts/newProject.ts`，測試在 `scripts/new-project.test.ts`。
 - 開好之後，在 Home 的 AGENTS.md「Other Repos」加一行這個專案的 pointer。
+- 新專案帶著 Home 的 lint（`lint/niwa/`、`eslint.config.ts`、`.githooks/pre-commit`），沒有凍結檔，從 0 個違規開始。要讓 Home 的 `node lint/sync.ts --check` 也檢查它，在 Home 的 `lint/sync.ts` 的 `SYNCED_REPOS` 加上這個專案。
 
 ## 怎麼維護
 - Kumiko 有通用的改進（i18n、e2e、CI、lint）時，手動搬過來；技能改在 Home 的 `.claude/skills/`；Kumiko 專屬的東西不搬。

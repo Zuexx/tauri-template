@@ -13,7 +13,14 @@ export function renameText(text: string, names: Names): string {
 }
 
 const SKIP_DIRS = [".git", "node_modules", "dist", "src-tauri/target", "src-tauri/gen", "e2e/.bin", "e2e/out"];
-const SKIP_FILES = ["TEMPLATE.md", "scripts/new-project.mjs", "scripts/newProject.ts", "scripts/new-project.test.ts"];
+const SKIP_FILES = [
+  "TEMPLATE.md",
+  "scripts/new-project.mjs",
+  "scripts/newProject.ts",
+  "scripts/new-project.test.ts",
+  "eslint-suppressions.json",
+  "src-tauri/rust-comments-suppressions.json",
+];
 
 export function shouldCopy(relPath: string): boolean {
   const p = relPath.replaceAll("\\", "/");

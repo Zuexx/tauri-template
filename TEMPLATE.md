@@ -1,7 +1,7 @@
 # TEMPLATE（只給範本自己，不會複製到新專案）
 
 ## 用途
-快速開新的 Tauri 原型專案。技術棧與開發流程跟 Kumiko（`~/Documents/labs/ai-projects/kumiko`）一樣：Tauri 2 ＋ React ＋ TypeScript ＋ Vite ＋ pnpm，中英介面、前後端測試、e2e、CI、grill-me／grilling（mattpocock/skills）、poteto-mode（cursor/plugins 的 pstack）／next-session 技能。不含發版與自動更新。
+快速開新的 Tauri 原型專案。技術棧與開發流程跟 Kumiko（`~/Documents/labs/ai-projects/kumiko`）一樣：Tauri 2 ＋ React ＋ TypeScript ＋ Vite ＋ pnpm，中英介面、前後端測試、e2e、CI。skills 不在範本裡，由 Home（`~/Documents/labs/ai-projects`）提供。不含發版與自動更新。
 
 ## 開新專案
 ```bash
@@ -11,9 +11,10 @@ node ~/Documents/labs/ai-projects/tauri-template/scripts/new-project.mjs <目標
 - 目標資料夾已存在且不是空的就停止，不覆寫。
 - 會換掉 `tauri_template_lib`、`dev.zuexx.tauritemplate`、`Tauri Template`、`tauri-template`，版號歸 `0.1.0-beta.0`，然後 `git init -b main`、`pnpm install`、提交。
 - 換名與複製規則在 `scripts/newProject.ts`，測試在 `scripts/new-project.test.ts`。
+- 開好之後，在 Home 的 AGENTS.md「Other Repos」加一行這個專案的 pointer。
 
 ## 怎麼維護
-- Kumiko 有通用的改進（i18n、e2e、CI、技能）時，手動搬過來；Kumiko 專屬的東西不搬。
+- Kumiko 有通用的改進（i18n、e2e、CI、lint）時，手動搬過來；技能改在 Home 的 `.claude/skills/`；Kumiko 專屬的東西不搬。
 - 範本裡一律用 `tauri-template` 系列的真實名稱，不用 `{{佔位}}`。
 - 搬完跑一次驗收（下面五項）。
 - 範本自己的改動也照 PLAN.md 的流程：從 main 切 `feat/<名稱>`，開 PR（`gh pr create`），user 說合才合（`gh pr merge --merge`）。

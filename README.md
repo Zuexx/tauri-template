@@ -60,6 +60,6 @@ src-tauri/src/       後端：Rust
 e2e/                 端對端實測：run.ts 執行器，flows/ 每個功能一個流程
 design/              介面 HTML 小樣
 docs/specs, plans    規格與計畫
-.claude/skills/      grill-me、grilling（mattpocock）、poteto-mode 與劇本、原則（pstack）、next-session
+.claude/skills/      （移到 Home：../.claude/skills/）
 PLAN.md, HANDOFF.md  開發規則與交接
 ```

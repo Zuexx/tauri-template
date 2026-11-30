@@ -23,11 +23,14 @@ pnpm tauri dev
 | `pnpm build` | 型別檢查＋前端建置 |
 | `pnpm test` | 前端單元測試（vitest） |
 | `pnpm test:rust` | 後端測試（cargo test） |
+| `pnpm lint` | ESLint 和 Rust 註解檢查（規則從 Home 的 `lint/niwa/` 同步過來，不要直接改） |
+| `pnpm lint:rust` | clippy，警告就算失敗 |
+| `pnpm check` | tsc、lint、前端測試、clippy 全部跑一次；pre-commit 會跑它 |
 | `pnpm e2e [流程] [--no-build]` | 在真的 app 裡跑自動化流程（只有 Windows） |
 
 ## CI
 
-推到 main 或開 PR 時，`.github/workflows/test.yml` 會在 Windows 與 Mac 跑 `pnpm build`、`pnpm test`、`pnpm test:rust`。e2e 不在 CI 跑。
+推到 main 或開 PR 時，`.github/workflows/test.yml` 會在 Windows 與 Mac 跑 `pnpm build`、`pnpm lint:rust`、`pnpm test`、`pnpm test:rust`，`pnpm lint` 只在 Mac 跑。e2e 不在 CI 跑。
 
 ## e2e（只有 Windows）
 
@@ -52,7 +55,9 @@ pnpm tauri icon path/to/icon.png
 ```
 src/                 前端：React 19 + TypeScript
   App.tsx            示範頁
-  i18n.ts, lang.ts   介面語言（tr("中文") 查 locales/en.ts）
+  i18n.ts, lang.ts   介面語言（tr("中文") 查 locales/en.ts，用法見 docs/i18n.md）
+  ipc/               呼叫後端的唯一入口（invoke 只能寫在這裡）
+  hooks/             useEffect 和計時器只能寫在這裡
   *.ts / *.test.ts   純邏輯與測試
 src-tauri/src/       後端：Rust
   commands.rs        後端指令（tr!／trf! 讓訊息跟著語言）
@@ -60,6 +65,7 @@ src-tauri/src/       後端：Rust
 e2e/                 端對端實測：run.ts 執行器，flows/ 每個功能一個流程
 design/              介面 HTML 小樣
 docs/specs, plans    規格與計畫
+lint/niwa/           從 Home 同步的 lint 規則（不要直接改）
 .claude/skills/      （移到 Home：../.claude/skills/）
 PLAN.md, HANDOFF.md  開發規則與交接
 ```

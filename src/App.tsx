@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { invoke } from "@tauri-apps/api/core";
 import { loadLang, tr } from "./i18n";
 import { LANG_ORDER, langLabel, localeShort, switchLang, sysLang } from "./lang";
 import { cleanName } from "./hello";
+import { hello } from "./ipc/commands";
 
 export default function App() {
   const [name, setName] = useState("");
@@ -10,11 +10,11 @@ export default function App() {
   const [error, setError] = useState("");
   const [menu, setMenu] = useState(false);
 
-  async function hello() {
+  async function sendHello() {
     const n = cleanName(name);
     if (n === null) return;
     try {
-      setReply(await invoke<string>("hello", { name: n }));
+      setReply(await hello(n));
       setError("");
     } catch (e) {
       setReply("");
@@ -40,7 +40,7 @@ export default function App() {
       </div>
       <h1>Tauri Template</h1>
       <p className="sub">{tr("用這個範本快速開新的原型專案")}</p>
-      <form className="row" onSubmit={(e) => { e.preventDefault(); void hello(); }}>
+      <form className="row" onSubmit={(e) => { e.preventDefault(); void sendHello(); }}>
         <input value={name} aria-label={tr("你的名字")} placeholder={tr("輸入名字")} onChange={(e) => setName(e.target.value)} />
         <button type="submit">{tr("打招呼")}</button>
       </form>

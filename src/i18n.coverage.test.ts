@@ -1,6 +1,4 @@
 /// <reference types="node" />
-// 掃整個原始碼：介面上的中文都要包在 tr／trk 裡、每句都有英文、英文表沒有多餘的。
-// 後端（src-tauri）的中文要包在 tr!／trf!("中文", "English") 裡。註解不算；故意留中文的行加上 i18n-ok。
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -33,9 +31,7 @@ describe("前端翻譯", () => {
   it("沒有包起來的中文", () => {
     const bad: string[] = [];
     for (const f of FRONT) {
-      const raw = readFileSync(f, "utf8"), orig = raw.split("\n");
-      stripComments(raw).split("\n").forEach((line, i) => {
-        if (orig[i].includes("i18n-ok")) return;
+      stripComments(readFileSync(f, "utf8")).split("\n").forEach((line, i) => {
         if (CJK.test(line.replace(LIT, ""))) bad.push(`${f}:${i + 1}: ${line.trim().slice(0, 100)}`);
       });
     }
@@ -63,12 +59,11 @@ describe("後端翻譯", () => {
   it("沒有包起來的中文", () => {
     const bad: string[] = [];
     for (const f of RS) {
-      const raw = readFileSync(f, "utf8"), orig = raw.split("\n");
-      const src = stripComments(raw)
+      const src = stripComments(readFileSync(f, "utf8"))
         .replace(/#\[cfg\(test\)\][\s\S]*$/, "")
         .replace(/trf?!\(\s*"(?:\\.|[^"\\])*"/g, "tr!(");
       src.split("\n").forEach((line, i) => {
-        if (!orig[i].includes("i18n-ok") && CJK.test(line)) bad.push(`${f}:${i + 1}: ${line.trim().slice(0, 100)}`);
+        if (CJK.test(line)) bad.push(`${f}:${i + 1}: ${line.trim().slice(0, 100)}`);
       });
     }
     expect(bad).toEqual([]);

@@ -1,6 +1,3 @@
-// 後端訊息的語言：前端開啟時呼叫 set_locale；預設中文。
-// tr!("中文", "English") 回 &'static str；trf! 兩邊各自 format!（可以直接寫 {變數}），回 String。
-
 use std::sync::atomic::{AtomicBool, Ordering};
 
 static EN: AtomicBool = AtomicBool::new(false);
@@ -9,14 +6,13 @@ pub fn is_en() -> bool {
     EN.load(Ordering::Relaxed)
 }
 
-/// 前端的語言代碼；只有 "en" 是英文，其他一律中文
-pub fn parse(locale: &str) -> bool {
+pub fn is_english_locale(locale: &str) -> bool {
     locale == "en"
 }
 
 #[tauri::command]
 pub fn set_locale(locale: String) {
-    EN.store(parse(&locale), Ordering::Relaxed);
+    EN.store(is_english_locale(&locale), Ordering::Relaxed);
 }
 
 #[macro_export]
@@ -35,12 +31,11 @@ macro_rules! trf {
 
 #[cfg(test)]
 mod tests {
-    // 不切換全域語言：測試平行執行，切了會影響別的測試
     #[test]
     fn only_en_is_english() {
-        assert!(super::parse("en"));
-        assert!(!super::parse("zh"));
-        assert!(!super::parse(""));
+        assert!(super::is_english_locale("en"));
+        assert!(!super::is_english_locale("zh"));
+        assert!(!super::is_english_locale(""));
     }
 
     #[test]

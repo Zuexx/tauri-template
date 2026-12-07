@@ -15,5 +15,7 @@
 ## 目前進度
 - 2026-12-07 Phase 4 PR ③：接上 Home 的共用 e2e harness，Mac 能跑 `pnpm e2e:browser`，CI 加瀏覽器 e2e 和 Windows 真 app e2e
 
+- 2026-12-07 範本強化 ①：cargo-deny（`deny` 必要檢查、`pnpm deny`）和依賴漏洞排程（`audit.yml`，失敗開或更新 issue）
+
 ## 下一階段
 - 範本強化（user 2026-12-07 確認規格 `docs/specs/2026-12-07-template-hardening-design.md`）：套件檢查 → CSP → log／panic → tauri-specta，一項一個 PR，每項合完接著做 kumiko 對應的 PR

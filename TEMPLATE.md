@@ -44,3 +44,9 @@ node ~/Documents/labs/ai-projects/tauri-template/scripts/new-project.mjs <目標
 4. 範本 grep：`release` 只剩 `src-tauri/Cargo.toml` 的 `[profile.release]`、`src-tauri/src/main.rs` 的註解、TEMPLATE.md 的「從 Kumiko 抄」那條；`version.ts|release-notes` 只剩 TEMPLATE.md 那條；`kumiko` 只出現在 TEMPLATE.md、`docs/specs/`、`docs/plans/`（計畫與設計草稿提到它）。
 - CI：test.yml 已在 GitHub 跑過，run 42741423962（main，PR #1 合併後）macos-latest、windows-latest 都通過；本次 PR（#2）的 run 42762009886 macos-latest、windows-latest 都通過。
 - 沒驗到的：e2e（這台 Mac 跑不了）、點語言切換鈕（只驗了英、中兩種啟動語言）、安裝檔打包（本次刻意不驗）。
+
+2026-12-07（Opus 實作，範本強化 ① 套件檢查，PR #14）：
+1. 範本：`pnpm build` 過；`pnpm test` 13 個檔案 70 個測試全過；`pnpm test:rust` 16 個測試全過；`pnpm e2e:browser` events、fake、smoke 三個流程過；`pnpm deny` 過；`cargo deny check advisories`、`pnpm audit` 過（先把 url、cookie、serde_json、minimatch 升到修好的小版本）。
+2. new-project 試跑（`hardening-demo --name "Hardening Demo"`）：`pnpm build` 過、`pnpm test` 61 個測試、`pnpm test:rust` 16 個測試、`pnpm deny` 全過；已刪掉。舊名稱 grep 命中 3 處都是本來就有的：Home lint 規則引用 kumiko issue 編號（2 處）、PLAN.md「下一階段」提到 kumiko。
+3. 植入錯誤：GPL 的 gtp → `deny` 紅（run 47819521060），revert 綠（run 47819708807）；git 來源的 semver → `deny` 紅（run 47819964758），revert 綠（run 47820137620）；rustc-serialize 0.3.25＋lodash 4.17.20 → 手動觸發 audit，`advisories`、`pnpm-audit` 紅並開 issue #15、#16（run 47820467226），再觸發一次只在同一個 issue 留言（run 47820615614），revert 後綠（run 47820840735）；PR 上同一個植入只紅、不開 issue（run 47820462487）。
+- 沒驗到的：`pnpm tauri dev`（這次沒改到 app）、每週排程真的觸發（要等合進 main 後的週一）。

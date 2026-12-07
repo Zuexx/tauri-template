@@ -1,7 +1,7 @@
 # TEMPLATE（只給範本自己，不會複製到新專案）
 
 ## 用途
-快速開新的 Tauri 原型專案。技術棧與開發流程跟 Kumiko（`~/Documents/labs/ai-projects/kumiko`）一樣：Tauri 2 ＋ React ＋ TypeScript ＋ Vite ＋ pnpm，中英介面、前後端測試、e2e、CI。skills 不在範本裡，由 Home（`~/Documents/labs/ai-projects`）提供。不含發版與自動更新。
+所有 Tauri 專案的基底，用來快速開新專案。Kumiko（`~/Documents/labs/ai-projects/kumiko`）比範本早開發，範本是從它抽出來的；從 2026-12-07 起改成以範本為準，Kumiko 和其他已開的專案跟著範本走。技術棧與開發流程：Tauri 2 ＋ React ＋ TypeScript ＋ Vite ＋ pnpm，中英介面、前後端測試、e2e、CI。skills 不在範本裡，由 Home（`~/Documents/labs/ai-projects`）提供。不含發版與自動更新。
 
 ## 開新專案
 ```bash
@@ -15,9 +15,9 @@ node ~/Documents/labs/ai-projects/tauri-template/scripts/new-project.mjs <目標
 - 新專案帶著 Home 的 lint（`lint/niwa/`、`eslint.config.ts`、`.githooks/pre-commit`），沒有凍結檔，從 0 個違規開始。要讓 Home 的 `node lint/sync.ts --check` 也檢查它，在 Home 的 `lint/sync.ts` 的 `SYNCED_REPOS` 加上這個專案；也要同步 e2e harness 的話，再加進 `HARNESS_REPOS`。
 
 ## 怎麼維護
-- Kumiko 有通用的改進（i18n、CI）時，手動搬過來。lint（`lint/niwa/`）和 e2e harness（`e2e/` 的 `@generated` 檔、`src-tauri/src/bin/bridge/server.rs`）改在 Home，用 Home 的 `node lint/sync.ts <範本>` 同步；技能改在 Home 的 `.claude/skills/`；Kumiko 專屬的東西不搬。
+- 通用的改進（i18n、CI、安全設定、前後端型別）先在範本做、驗收、合併，再讓 Kumiko 和其他已開的專案各自開 PR 跟進；Kumiko 已經做好、範本還沒有的通用做法，先抽回範本做成通用版，之後以範本為準。lint（`lint/niwa/`）和 e2e harness（`e2e/` 的 `@generated` 檔、`src-tauri/src/bin/bridge/server.rs`）改在 Home，用 Home 的 `node lint/sync.ts <範本>` 同步；技能改在 Home 的 `.claude/skills/`；專案專屬的東西不放範本。
 - 範本裡一律用 `tauri-template` 系列的真實名稱，不用 `{{佔位}}`。
-- 搬完跑一次驗收（下面五項）。
+- 改完跑一次驗收（下面五項）。
 - 範本自己的改動也照 PLAN.md 的流程：從 main 切 `feat/<名稱>`，開 PR（`gh pr create`），user 說合才合（`gh pr merge --merge`）。
 - 範本不帶發版。新專案要發版時，從 Kumiko 抄 `.github/workflows/release.yml`、`scripts/release.ts`、`scripts/version.ts`、`scripts/version.test.ts`、`docs/release-notes-header.md`，並在 `package.json` 加 `"release": "node scripts/release.ts"`。
 

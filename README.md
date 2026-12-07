@@ -25,13 +25,16 @@ pnpm tauri dev
 | `pnpm test:rust` | 後端測試（cargo test） |
 | `pnpm lint` | ESLint 和 Rust 註解檢查（規則從 Home 的 `lint/niwa/` 同步過來，不要直接改） |
 | `pnpm lint:rust` | clippy，警告就算失敗 |
+| `pnpm deny` | cargo-deny 檢查 Rust 套件的授權、禁用套件、來源（設定在 `src-tauri/deny.toml`；要先 `cargo install cargo-deny --locked`，不在 `pnpm check` 裡） |
 | `pnpm check` | tsc、lint、前端測試、clippy 全部跑一次；pre-commit 會跑它 |
 | `pnpm e2e:browser [流程] [--no-build]` | 用瀏覽器＋真的 Rust 後端跑自動化流程（Mac、Windows） |
 | `pnpm e2e [流程] [--no-build]` | 在真的 app 裡跑自動化流程（只有 Windows） |
 
 ## CI
 
-推到 main 或開 PR 時，`.github/workflows/test.yml` 會在 Windows 與 Mac 跑 `pnpm build`、`pnpm lint:rust`、`pnpm test`、`pnpm test:rust`、`pnpm e2e:browser`，`pnpm lint` 和「release build 編不進 bridge」只在 Mac 跑；`e2e-app` job 在 Windows 用真的 app 跑 `pnpm e2e`。
+推到 main 或開 PR 時，`.github/workflows/test.yml` 會在 Windows 與 Mac 跑 `pnpm build`、`pnpm lint:rust`、`pnpm test`、`pnpm test:rust`、`pnpm e2e:browser`，`pnpm lint` 和「release build 編不進 bridge」只在 Mac 跑；`e2e-app` job 在 Windows 用真的 app 跑 `pnpm e2e`。`deny` job 在 Ubuntu 跑 `pnpm deny` 同樣的檢查，是 PR 的必要檢查。
+
+`.github/workflows/audit.yml` 檢查漏洞：`cargo deny check advisories` 和 `pnpm audit`。每週一 01:00（UTC）排程跑，`Cargo.lock` 或 `pnpm-lock.yaml` 改動時也跑，也能手動觸發。漏洞資料庫隨時會變，所以不是必要檢查。排程、main、手動觸發的失敗會開 `dependency-audit` 標籤的 issue；同一個 job 已有開著的 issue，就在那個 issue 留言附 run 連結，不重複開。PR 上只會紅，不開 issue。
 
 ## e2e
 

@@ -1,6 +1,6 @@
-import type { Ctx } from "../run.ts";
+import type { Ctx } from "../harness.ts";
 import { expect } from "../expect.ts";
-import { sleep } from "../wd.ts";
+import { sleep } from "../driver.ts";
 
 export default async ({ s, shot, reset, log }: Ctx) => {
   await reset();

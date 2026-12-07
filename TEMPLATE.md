@@ -22,9 +22,9 @@ node ~/Documents/labs/ai-projects/tauri-template/scripts/new-project.mjs <目標
 - 範本不帶發版。新專案要發版時，從 Kumiko 抄 `.github/workflows/release.yml`、`scripts/release.ts`、`scripts/version.ts`、`scripts/version.test.ts`、`docs/release-notes-header.md`，並在 `package.json` 加 `"release": "node scripts/release.ts"`。
 
 ## 驗收
-1. 範本資料夾：`pnpm install`、`pnpm build`、`pnpm test`、`pnpm test:rust` 全過。
+1. 範本資料夾：`pnpm install`、`pnpm build`、`pnpm test`、`pnpm test:rust`、`pnpm deny` 全過。
 2. `pnpm tauri dev` 開得起來。
-3. 用 new-project 產生測試專案：grep `tauri-template|tauri_template|Tauri Template|kumiko`（排除 node_modules、pnpm-lock.yaml）找不到；新專案 `pnpm build && pnpm test && pnpm test:rust` 全過；驗完刪掉。
+3. 用 new-project 產生測試專案：grep `tauri-template|tauri_template|Tauri Template|kumiko`（排除 node_modules、pnpm-lock.yaml）找不到；新專案 `pnpm build && pnpm test && pnpm test:rust && pnpm deny` 全過；驗完刪掉。
 4. 範本 grep `kumiko`，只能出現在 TEMPLATE.md 與 `docs/specs/`。
 5. 提交。
 

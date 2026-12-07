@@ -26,21 +26,31 @@ pnpm tauri dev
 | `pnpm lint` | ESLint 和 Rust 註解檢查（規則從 Home 的 `lint/niwa/` 同步過來，不要直接改） |
 | `pnpm lint:rust` | clippy，警告就算失敗 |
 | `pnpm check` | tsc、lint、前端測試、clippy 全部跑一次；pre-commit 會跑它 |
+| `pnpm e2e:browser [流程] [--no-build]` | 用瀏覽器＋真的 Rust 後端跑自動化流程（Mac、Windows） |
 | `pnpm e2e [流程] [--no-build]` | 在真的 app 裡跑自動化流程（只有 Windows） |
 
 ## CI
 
-推到 main 或開 PR 時，`.github/workflows/test.yml` 會在 Windows 與 Mac 跑 `pnpm build`、`pnpm lint:rust`、`pnpm test`、`pnpm test:rust`，`pnpm lint` 只在 Mac 跑。e2e 不在 CI 跑。
+推到 main 或開 PR 時，`.github/workflows/test.yml` 會在 Windows 與 Mac 跑 `pnpm build`、`pnpm lint:rust`、`pnpm test`、`pnpm test:rust`、`pnpm e2e:browser`，`pnpm lint` 和「release build 編不進 bridge」只在 Mac 跑；`e2e-app` job 在 Windows 用真的 app 跑 `pnpm e2e`。
 
-## e2e（只有 Windows）
+## e2e
 
-Mac 的 WKWebView 沒有 WebDriver，所以 e2e 只能在 Windows 跑。
+同一份流程（`e2e/flows/*.ts`，預設匯出 `async (ctx) => {…}`）有兩種跑法：
 
-1. `cargo install tauri-driver --locked`
-2. 下載和 WebView2 **同版本**的 Edge WebDriver：`https://msedgedriver.microsoft.com/<版本>/edgedriver_win64.zip`，把 `msedgedriver.exe` 放到 `e2e/.bin/`。
-3. `pnpm e2e`（`--no-build` 跳過編譯；可指定流程名稱，例如 `pnpm e2e smoke`）。
+| | `pnpm e2e:browser` | `pnpm e2e` |
+| --- | --- | --- |
+| 平台 | Mac、Windows、CI | 只有 Windows（Mac 的 WKWebView 沒有 WebDriver）；CI 的 `e2e-app` job 會跑 |
+| 前端 | Playwright 的 Chromium，`window.__TAURI_INTERNALS__` 換成接 bridge 的版本 | 真的 app（WebView2） |
+| 後端 | `src-tauri/src/bin/bridge/`：真的 Rust 指令，用 Tauri 的 mock runtime 跑，資料放在暫存的 home | 真的 app |
+| 截圖 | `e2e/out-browser/<流程>/` | `e2e/out/<流程>/` |
 
-測試版用另一個 identifier（`tauri.e2e.conf.json`）編譯到 `src-tauri/target/e2e`，設定與 WebView 資料和平常用的分開。截圖與記錄在 `e2e/out/<流程>/`。每個功能在 `e2e/flows/` 加一個流程檔（預設匯出 `async (ctx) => {…}`）。
+- `e2e:browser` 第一次要先 `pnpm exec playwright-core install chromium-headless-shell`。
+- `pnpm e2e` 要 `cargo install tauri-driver --locked`，再把和 WebView2 **同版本**的 `msedgedriver.exe` 放到 `e2e/.bin/`。測試版用另一個 identifier（`tauri.e2e.conf.json`）編到 `src-tauri/target/e2e`。
+- 原生的東西（選單、檔案對話框、視窗）瀏覽器模式碰不到：bridge 的 `native_only` 列的指令會直接回錯，對話框和 opener 由瀏覽器端假裝。
+- `ctx.fake(指令, 值)` 讓某個指令回假資料（`{ $reject: 錯誤 }` 讓它失敗），只在瀏覽器模式有效，真 app 模式會自動跳過那個流程。等 git 或檔案變化用 `ctx.untilGit`，等畫面用 `s.wait`。
+- 範例：`smoke`（兩種模式）、`events`（後端指令送出事件、畫面收到，兩種模式）、`fake`（只有瀏覽器模式）。
+- `e2e/` 裡帶 `@generated` 檔頭的檔案和 `src-tauri/src/bin/bridge/server.rs` 從 Home 的 `e2e-harness/` 同步過來，不要直接改；`e2e/app.ts`、`e2e/flows/`、`bridge/main.rs` 是這個專案自己的。
+- `feature = "bridge"` 只給 e2e 用，`lib.rs` 的 `compile_error!` 擋住它進正式版。
 
 ## 換圖示
 
@@ -61,8 +71,10 @@ src/                 前端：React 19 + TypeScript
   *.ts / *.test.ts   純邏輯與測試
 src-tauri/src/       後端：Rust
   commands.rs        後端指令（tr!／trf! 讓訊息跟著語言）
+  events.rs          後端送給前端的事件名稱
+  bin/bridge/        e2e:browser 用的後端伺服器
   *_tests.rs         後端測試
-e2e/                 端對端實測：run.ts 執行器，flows/ 每個功能一個流程
+e2e/                 端對端實測：flows/ 每個功能一個流程，app.ts 是這個 app 的設定
 design/              介面 HTML 小樣
 docs/specs, plans    規格與計畫
 lint/niwa/           從 Home 同步的 lint 規則（不要直接改）

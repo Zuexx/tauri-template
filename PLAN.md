@@ -4,8 +4,8 @@
 
 ## 開發規則
 共用的流程與規則（最高原則、grill-me → pstack、TDD、worktree、PR、實測、不寫註解）見 Home（`../`）的 `docs/workflow.md` 和 `docs/coding-standards.md`。skills 在 Home 的 `.claude/skills/`，session 從 Home 開。這裡只寫本專案專屬的：
-- 測試：後端 `pnpm test:rust`（src-tauri/src/commands_tests.rs）；前端純邏輯 `pnpm test`（vitest，`*.test.ts`）
-- 實測：`pnpm e2e` 只能在 Windows 跑
+- 測試：後端 `pnpm test:rust`（src-tauri/src/commands_tests.rs、bridge 測試 src-tauri/tests/bridge.rs）；前端純邏輯 `pnpm test`（vitest，`*.test.ts`）
+- 實測：Mac、Windows 都能跑 `pnpm e2e:browser`（瀏覽器＋真的 Rust 後端）；`pnpm e2e`（真的 app）只能在 Windows 跑。說明見 README「e2e」
 - 範本自己的維護方式見 `TEMPLATE.md`
 
 ## 技術路線
@@ -13,7 +13,7 @@
 - 介面文字一律 `tr("中文")`，英文放 `src/locales/en.ts`；後端訊息用 `tr!`／`trf!`
 
 ## 目前進度
-（空）
+- 2026-12-07 Phase 4 PR ③：接上 Home 的共用 e2e harness，Mac 能跑 `pnpm e2e:browser`，CI 加瀏覽器 e2e 和 Windows 真 app e2e
 
 ## 下一階段
 （空）

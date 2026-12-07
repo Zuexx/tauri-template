@@ -3,12 +3,14 @@ import { loadLang, tr } from "./i18n";
 import { LANG_ORDER, langLabel, localeShort, switchLang, sysLang } from "./lang";
 import { cleanName } from "./hello";
 import { hello } from "./ipc/commands";
+import { useEventCount } from "./hooks/useEventCount";
 
 export default function App() {
   const [name, setName] = useState("");
   const [reply, setReply] = useState("");
   const [error, setError] = useState("");
   const [menu, setMenu] = useState(false);
+  const greeted = useEventCount("greeted");
 
   async function sendHello() {
     const n = cleanName(name);
@@ -46,6 +48,7 @@ export default function App() {
       </form>
       {reply && <p className="reply">{reply}</p>}
       {error && <p className="error">{error}</p>}
+      {greeted > 0 && <p className="greeted">{tr("後端事件：打過 {n} 次招呼", { n: greeted })}</p>}
     </main>
   );
 }

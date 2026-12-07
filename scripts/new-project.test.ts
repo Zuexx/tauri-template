@@ -18,7 +18,7 @@ describe("renameText", () => {
 describe("shouldCopy", () => {
   it("跳過建置產物、版本控制、範本專用檔", () => {
     for (const p of [".git", ".git/config", "node_modules/x", "dist/index.html", "src-tauri/target/debug/a", "src-tauri/gen/schemas/a.json",
-      "e2e/.bin/msedgedriver.exe", "e2e/out/smoke/01.png", "TEMPLATE.md", "scripts/new-project.mjs", "scripts/newProject.ts", "scripts/new-project.test.ts"])
+      "e2e/.bin/msedgedriver.exe", "e2e/out/smoke/01.png", "e2e/out-browser/smoke/01-啟動.png", "TEMPLATE.md", "scripts/new-project.mjs", "scripts/newProject.ts", "scripts/new-project.test.ts"])
       expect(shouldCopy(p), p).toBe(false);
   });
   it("規格與計畫只留 .gitkeep", () => {

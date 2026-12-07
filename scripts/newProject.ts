@@ -12,7 +12,7 @@ export function renameText(text: string, names: Names): string {
     .replaceAll("tauri-template", names.slug);
 }
 
-const SKIP_DIRS = [".git", "node_modules", "dist", "src-tauri/target", "src-tauri/gen", "e2e/.bin", "e2e/out"];
+const SKIP_DIRS = [".git", "node_modules", "dist", "src-tauri/target", "src-tauri/gen", "e2e/.bin", "e2e/out", "e2e/out-browser"];
 const SKIP_FILES = [
   "TEMPLATE.md",
   "scripts/new-project.mjs",

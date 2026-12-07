@@ -18,7 +18,7 @@ node ~/Documents/labs/ai-projects/tauri-template/scripts/new-project.mjs <目標
 - 通用的改進（i18n、CI、安全設定、前後端型別）先在範本做、驗收、合併，再讓 Kumiko 和其他已開的專案各自開 PR 跟進；Kumiko 已經做好、範本還沒有的通用做法，先抽回範本做成通用版，之後以範本為準。lint（`lint/niwa/`）和 e2e harness（`e2e/` 的 `@generated` 檔、`src-tauri/src/bin/bridge/server.rs`）改在 Home，用 Home 的 `node lint/sync.ts <範本>` 同步；技能改在 Home 的 `.claude/skills/`；專案專屬的東西不放範本。
 - 範本裡一律用 `tauri-template` 系列的真實名稱，不用 `{{佔位}}`。
 - 改完跑一次驗收（下面五項）。
-- 範本自己的改動也照 PLAN.md 的流程：從 main 切 `feat/<名稱>`，開 PR（`gh pr create`），user 說合才合（`gh pr merge --merge`）。
+- 範本自己的改動也照 PLAN.md 的流程：從 main 切 `feat/<名稱>`，開 PR（`gh pr create`），照 Home `docs/workflow.md` 的「自驗自合」：CI 過就自己合（`gh pr merge --merge`）。
 - 範本不帶發版。新專案要發版時，從 Kumiko 抄 `.github/workflows/release.yml`、`scripts/release.ts`、`scripts/version.ts`、`scripts/version.test.ts`、`docs/release-notes-header.md`，並在 `package.json` 加 `"release": "node scripts/release.ts"`。
 
 ## 驗收

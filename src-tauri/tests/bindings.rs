@@ -1,6 +1,7 @@
 use std::path::{Path, PathBuf};
 
-use crate::ipc::{SpectaRuntime, typescript};
+use tauri_template_lib::SpectaRuntime;
+use tauri_template_lib::ipc::typescript;
 
 fn committed_bindings() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../src/ipc/bindings.ts")

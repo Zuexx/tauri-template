@@ -11,8 +11,6 @@ pub use logging::LogPlacement;
 #[cfg(test)]
 mod commands_tests;
 #[cfg(test)]
-mod ipc_tests;
-#[cfg(test)]
 mod logging_tests;
 
 #[cfg(all(feature = "bridge", not(debug_assertions)))]

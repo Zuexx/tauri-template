@@ -29,6 +29,10 @@ path = "src/bin/bridge/main.rs"
 required-features = ["bridge"]
 
 [[test]]
+name = "bindings"
+path = "tests/bindings.rs"
+
+[[test]]
 name = "bridge"
 path = "tests/bridge.rs"
 required-features = ["bridge"]

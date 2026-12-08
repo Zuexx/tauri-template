@@ -2,12 +2,16 @@
 mod i18n;
 mod commands;
 pub mod events;
+pub mod ipc;
 mod logging;
 
+pub use ipc::SpectaRuntime;
 pub use logging::LogPlacement;
 
 #[cfg(test)]
 mod commands_tests;
+#[cfg(test)]
+mod ipc_tests;
 #[cfg(test)]
 mod logging_tests;
 
@@ -20,18 +24,19 @@ pub mod bridge_direct {
     pub use crate::commands::greet;
 }
 
-pub fn invoke_handler<R: tauri::Runtime>() -> impl Fn(tauri::ipc::Invoke<R>) -> bool + Send + Sync + 'static {
-    tauri::generate_handler![i18n::set_locale, commands::hello, commands::report_frontend_error]
+pub fn invoke_handler<R: SpectaRuntime>() -> impl Fn(tauri::ipc::Invoke<R>) -> bool + Send + Sync + 'static {
+    R::specta_builder().invoke_handler()
 }
 
-pub fn setup<R: tauri::Runtime>(app: &tauri::AppHandle<R>) -> Result<(), String> {
+pub fn setup<R: SpectaRuntime>(app: &tauri::AppHandle<R>) -> Result<(), String> {
     setup_with(app, LogPlacement::Standard)
 }
 
-pub fn setup_with<R: tauri::Runtime>(app: &tauri::AppHandle<R>, placement: LogPlacement) -> Result<(), String> {
+pub fn setup_with<R: SpectaRuntime>(app: &tauri::AppHandle<R>, placement: LogPlacement) -> Result<(), String> {
     app.plugin(logging::plugin(logging::log_policy(cfg!(debug_assertions), placement)))
         .map_err(|e| e.to_string())?;
     logging::install_panic_hook();
+    R::specta_builder().mount_events(app);
     Ok(())
 }
 

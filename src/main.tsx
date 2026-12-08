@@ -5,11 +5,11 @@ import "@fontsource/noto-sans-tc/500.css";
 import "@fontsource/noto-sans-tc/700.css";
 import "./styles/app.css";
 import App from "./App";
-import { reportFrontendError } from "./ipc/commands";
+import { commands } from "./ipc/bindings";
 import { describeUncaught, type Uncaught } from "./uncaught";
 
 const report = (event: Uncaught) => {
-  reportFrontendError(describeUncaught(event)).catch(() => {});
+  commands.reportFrontendError(describeUncaught(event)).catch(() => {});
 };
 window.addEventListener("error", report);
 window.addEventListener("unhandledrejection", report);

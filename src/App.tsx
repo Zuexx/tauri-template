@@ -2,7 +2,7 @@ import { useState } from "react";
 import { loadLang, tr } from "./i18n";
 import { LANG_ORDER, langLabel, localeShort, switchLang, sysLang } from "./lang";
 import { cleanName } from "./hello";
-import { hello } from "./ipc/commands";
+import { commands } from "./ipc/bindings";
 import { useEventCount } from "./hooks/useEventCount";
 
 export default function App() {
@@ -16,7 +16,7 @@ export default function App() {
     const n = cleanName(name);
     if (n === null) return;
     try {
-      setReply(await hello(n));
+      setReply(await commands.hello(n));
       setError("");
     } catch (e) {
       setReply("");

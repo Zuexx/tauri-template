@@ -1,3 +1,7 @@
-pub const GREETED: &str = "greeted";
+use serde::{Deserialize, Serialize};
+use tauri_specta::Event;
 
-pub const ALL: &[&str] = &[GREETED];
+#[derive(Serialize, Deserialize, Clone, specta::Type, tauri_specta::Event)]
+pub struct Greeted(pub String);
+
+pub const ALL: &[&str] = &[Greeted::NAME];

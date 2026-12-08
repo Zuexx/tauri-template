@@ -76,7 +76,7 @@ pnpm tauri dev
 
 - 單一檔案最多 5 MB，滿了改名封存，最多留 2 個舊檔。
 - panic 時先把訊息和 backtrace 寫進 log，程式才結束（release 仍是 `panic = "abort"`）。
-- 前端沒接住的錯誤（`error`、`unhandledrejection`）由 `src/main.tsx` 經 `report_frontend_error` 指令寫進同一個 log，target 是 `frontend`。
+- 前端沒接住的錯誤（`error`、`unhandledrejection`）由 `src/main.tsx` 經 `report_frontend_error` 指令寫進同一個 log，target 是 `frontend`。Promise 拒絕的值如果是一般物件（不是 `Error`），只記類型，不記內容，因為它可能帶 token 或指令參數。
 - log 一律英文，不經過 `tr`／`tr!`。不要把整個指令的參數寫進 log（可能有密碼或 token），只記需要的欄位。
 - 範本沒有「打開 log 資料夾」的介面，各 app 自己決定要不要做。
 

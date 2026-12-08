@@ -8,7 +8,7 @@ function describeError(error: Error): string {
 
 function describeValue(value: unknown): string {
   if (value instanceof Error) return describeError(value);
-  if (typeof value === "object" && value !== null) return JSON.stringify(value);
+  if (typeof value === "object" && value !== null) return `[${value.constructor?.name ?? "Object"} not logged]`;
   return String(value);
 }
 

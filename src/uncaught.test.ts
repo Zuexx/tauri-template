@@ -20,12 +20,14 @@ describe("describeUncaught", () => {
     expect(describeUncaught({ message: "Script error.", error: null })).toBe("Uncaught error: Script error.");
   });
 
-  it("沒接住的 Promise 拒絕：Error 用 stack，其他值照原樣", () => {
+  it("沒接住的 Promise 拒絕：Error 用 stack，物件只記類型（可能帶 token 或指令參數），其他值照原樣", () => {
     const error = new Error("offline");
     error.stack = "Error: offline\n    at load (api.ts:9:2)";
     expect(describeUncaught({ reason: error })).toBe("Unhandled rejection: Error: offline\n    at load (api.ts:9:2)");
     expect(describeUncaught({ reason: "nope" })).toBe("Unhandled rejection: nope");
-    expect(describeUncaught({ reason: { code: 7 } })).toBe('Unhandled rejection: {"code":7}');
+    expect(describeUncaught({ reason: { token: "ghp_secret" } })).toBe("Unhandled rejection: [Object not logged]");
+    expect(describeUncaught({ reason: new Map([["token", "ghp_secret"]]) })).toBe("Unhandled rejection: [Map not logged]");
+    expect(describeUncaught({ reason: Object.create(null) })).toBe("Unhandled rejection: [Object not logged]");
     expect(describeUncaught({ reason: undefined })).toBe("Unhandled rejection: undefined");
   });
 });

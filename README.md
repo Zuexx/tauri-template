@@ -86,7 +86,7 @@ pnpm tauri dev
 前端呼叫的指令和收的事件，型別由 [tauri-specta](https://github.com/specta-rs/tauri-specta) 從 Rust 產生到 `src/ipc/bindings.ts`，不手寫 `invoke`。
 
 - 新增指令：函式加 `#[tauri::command]` 和 `#[specta::specta]`，放進 `src-tauri/src/ipc.rs` 的 `collect_commands!`（有 `R: Runtime` 參數的寫 `hello::<$runtime>`），跑 `pnpm bindings`，前端用 `commands.<名稱>(...)`。參數和回傳的型別要 `derive(specta::Type)`。
-- 新增事件：`#[derive(Serialize, Deserialize, Clone, specta::Type, tauri_specta::Event)]` 的 struct，放進 `collect_events!` 和 `events::ALL`，後端 `MyEvent(..).emit(&app)`，前端 `events.myEvent.listen(...)`。
+- 新增事件：`#[derive(Serialize, Deserialize, Clone, specta::Type, tauri_specta::Event)]` 的 struct，加進 `events.rs` 的 `app_events![...]`（同時註冊給 tauri-specta 和 e2e bridge），後端 `MyEvent(..).emit(&app)`，前端 `events.myEvent.listen(...)`。
 - 指令失敗時 promise 會 reject（`ErrorHandlingMode::Throw`），回傳型別就是成功的值，照一般 `try`／`catch` 處理。
 - `bindings.ts` 和 Rust 對不上時 `pnpm test:rust` 失敗，提示跑 `pnpm bindings`。lint 擋 `bindings.ts` 以外的 `invoke`（`niwa/invoke-only-in-generated`）。
 - `u64`／`i64` 預設不能跨 IPC（JS 的 number 放不下）：數值不會超過 2^53 就加 `#[specta(type = f64)]`，不然改成字串。

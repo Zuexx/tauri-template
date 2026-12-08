@@ -20,7 +20,7 @@ macro_rules! specta_runtime {
                             crate::commands::hello::<$runtime>,
                             crate::commands::report_frontend_error,
                         ])
-                        .events(tauri_specta::collect_events![crate::events::Greeted])
+                        .events(crate::events::collect())
                         .error_handling(ErrorHandlingMode::Throw)
                 })
             }

@@ -241,7 +241,7 @@ fn log_policy(debug: bool, placement: LogPlacement) -> LogPolicy
 
 ## ④ kumiko
 - 120 個指令一個 PR，但分模組各自提交（每個提交：該模組的型別 `derive(specta::Type)`、指令加 `#[specta::specta]`、呼叫端改用 `commands.x`、刪 `api.ts` 對應函式），最後一個提交刪 `api.ts`，確保結束時沒有手寫 invoke（反目標：不能兩種並存；H④ 規則在 `bindings.ts` 出現後就會擋手寫 invoke。所以中間的提交 lint 會紅，要用 `git commit --no-verify` 過 pre-commit；推上 CI 前全部搬完、最後一個提交 `pnpm check` 全綠）。
-- 已知風險：specta-typescript 預設拒絕 `u64`／`i64`（BigInt）。實作前 `grep -rn "u64\|i64\|usize" src-tauri/src` 列出跨 IPC 的欄位，逐個決定 `#[specta(type = f64)]`（數值不會超過 2^53）或改字串，寫進 PR 說明。
+- 已知風險：specta-typescript 預設拒絕 `u64`／`i64`（BigInt）。實作前 `grep -rn "u64\|i64\|usize" src-tauri/src` 列出跨 IPC 的欄位，逐個決定 `#[specta(type = specta_typescript::Number)]`（數值不會超過 2^53；原本寫 `f64` 是錯的，會匯出成 `number | null`）或改字串，寫進 PR 說明。
 - 植入錯誤同範本三項。
 
 ---

@@ -64,6 +64,22 @@ pnpm tauri dev
 - 差別：Tauri 打包時會替 `index.html` 裡寫死的 inline `<script>`、`<style>` 算雜湊加進 CSP，所以這類 inline 在正式 app 照樣會跑，**只有 `e2e:browser` 擋得到**。程式執行時才插進來的 inline script 和外部網址，兩邊都擋。
 - 桌面版 `pnpm tauri dev` 直接載入 Vite 的開發伺服器，不經過 Tauri 的協定，所以開發模式**沒有** CSP（Tauri 的 `devCsp` 只在手機版開發模式生效，範本不設）。CSP 有沒有擋到東西，看 `pnpm e2e:browser`。
 
+## log
+
+`src-tauri/src/logging.rs` 用 tauri-plugin-log，在 `setup` 裡掛上：
+
+| 情境 | 等級 | 寫到哪裡 |
+|---|---|---|
+| 開發（`pnpm tauri dev`） | debug 以上 | 終端機 |
+| 正式版 | info 以上 | 系統的 log 資料夾：macOS `~/Library/Logs/<identifier>/`、Windows `%LOCALAPPDATA%\<identifier>\logs\`，檔名是 `<productName>.log` |
+| `e2e:browser` 的 bridge、測試 | debug 以上 | `<--home>/logs/`，不碰開發者真的資料夾 |
+
+- 單一檔案最多 5 MB，滿了改名封存，最多留 2 個舊檔。
+- panic 時先把訊息和 backtrace 寫進 log，程式才結束（release 仍是 `panic = "abort"`）。
+- 前端沒接住的錯誤（`error`、`unhandledrejection`）由 `src/main.tsx` 經 `report_frontend_error` 指令寫進同一個 log，target 是 `frontend`。
+- log 一律英文，不經過 `tr`／`tr!`。不要把整個指令的參數寫進 log（可能有密碼或 token），只記需要的欄位。
+- 範本沒有「打開 log 資料夾」的介面，各 app 自己決定要不要做。
+
 ## 換圖示
 
 目前用 create-tauri-app 的預設圖示。準備一張 1024×1024 的 PNG：
@@ -80,10 +96,12 @@ src/                 前端：React 19 + TypeScript
   i18n.ts, lang.ts   介面語言（tr("中文") 查 locales/en.ts，用法見 docs/i18n.md）
   ipc/               呼叫後端的唯一入口（invoke 只能寫在這裡）
   hooks/             useEffect 和計時器只能寫在這裡
+  uncaught.ts        把沒接住的錯誤寫成英文，送進後端 log
   *.ts / *.test.ts   純邏輯與測試
 src-tauri/src/       後端：Rust
   commands.rs        後端指令（tr!／trf! 讓訊息跟著語言）
   events.rs          後端送給前端的事件名稱
+  logging.rs         log 設定和 panic hook（見「log」）
   bin/bridge/        e2e:browser 用的後端伺服器
   *_tests.rs         後端測試
 e2e/                 端對端實測：flows/ 每個功能一個流程，app.ts 是這個 app 的設定

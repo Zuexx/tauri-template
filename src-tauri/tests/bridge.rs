@@ -147,7 +147,7 @@ fn registered_commands() -> Vec<String> {
 #[test]
 fn every_registered_command_is_reachable_through_the_bridge() {
     let names = registered_commands();
-    assert_eq!(names, ["set_locale", "hello"]);
+    assert_eq!(names, ["set_locale", "hello", "report_frontend_error"]);
     let b = Bridge::start();
     for name in &names {
         let res = b.invoke(name, serde_json::json!({}));

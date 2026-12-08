@@ -10,6 +10,9 @@ export default defineConfig(() => ({
   plugins: [react()],
 
   clearScreen: false,
+  build: {
+    assetsInlineLimit: 0,
+  },
   server: {
     port: 1420,
     strictPort: true,

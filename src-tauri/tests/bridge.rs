@@ -265,3 +265,39 @@ fn closing_stdin_stops_the_bridge() {
     }
     panic!("bridge still running after stdin closed");
 }
+
+fn header_value<'a>(head: &'a str, name: &str) -> Option<&'a str> {
+    head.lines().find_map(|l| l.strip_prefix(name)?.strip_prefix(':')).map(str::trim)
+}
+
+fn directives(policy: &str) -> std::collections::BTreeMap<String, Vec<String>> {
+    policy
+        .split(';')
+        .filter_map(|d| {
+            let mut tokens = d.split_whitespace();
+            Some((tokens.next()?.to_string(), tokens.map(str::to_string).collect()))
+        })
+        .collect()
+}
+
+#[test]
+fn html_carries_the_app_csp_so_browser_e2e_hits_the_same_blocks_as_the_app() {
+    let b = Bridge::start();
+    let page = b.send("GET", "/", None, "");
+    let sent = header_value(&page.head, "content-security-policy").expect("index.html has a CSP header");
+    let sent = directives(sent);
+    let csp = tauri_template_lib::context::<tauri::test::MockRuntime>().config().app.security.csp.clone().expect("tauri.conf.json sets a csp");
+    let configured: std::collections::HashMap<String, tauri::utils::config::CspDirectiveSources> = csp.into();
+    let configured: std::collections::BTreeMap<String, Vec<String>> = configured.into_iter().map(|(k, v)| (k, v.into())).collect();
+    assert_eq!(sent.keys().collect::<Vec<_>>(), configured.keys().collect::<Vec<_>>());
+    for (name, sources) in &configured {
+        let mut want = sources.clone();
+        if name == "connect-src" && !want.iter().any(|s| s == "'self'") {
+            want.insert(0, "'self'".into());
+        }
+        assert_eq!(sent[name], want, "{name}");
+    }
+    assert!(sent["connect-src"].iter().any(|s| s == "'self'"), "bridge /invoke and /events need connect-src 'self'");
+    let script = b.send("GET", "/assets/app.js", None, "");
+    assert_eq!(header_value(&script.head, "content-security-policy"), None);
+}

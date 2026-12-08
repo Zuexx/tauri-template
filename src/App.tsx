@@ -26,7 +26,6 @@ export default function App() {
 
   return (
     <main className="app">
-      <img src="https://example.com/x.png" alt="" />
       <div className="lang">
         <button className="lang-btn" title={tr("介面語言")} onClick={() => setMenu(!menu)}>🌐 {localeShort()}</button>
         {menu && (

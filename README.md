@@ -52,8 +52,17 @@ pnpm tauri dev
 - 原生的東西（選單、檔案對話框、視窗）瀏覽器模式碰不到：bridge 的 `native_only` 列的指令會直接回錯，對話框和 opener 由瀏覽器端假裝。
 - `ctx.fake(指令, 值)` 讓某個指令回假資料（`{ $reject: 錯誤 }` 讓它失敗），只在瀏覽器模式有效，真 app 模式會自動跳過那個流程。等 git 或檔案變化用 `ctx.untilGit`，等畫面用 `s.wait`。
 - 範例：`smoke`（兩種模式）、`events`（後端指令送出事件、畫面收到，兩種模式）、`fake`（只有瀏覽器模式）。
-- `e2e/` 裡帶 `@generated` 檔頭的檔案和 `src-tauri/src/bin/bridge/server.rs` 從 Home 的 `e2e-harness/` 同步過來，不要直接改；`e2e/app.ts`、`e2e/flows/`、`bridge/main.rs` 是這個專案自己的。
+- `e2e/` 裡帶 `@generated` 檔頭的檔案和 `src-tauri/src/bin/bridge/server.rs`、`server_tests.rs` 從 Home 的 `e2e-harness/` 同步過來，不要直接改；`e2e/app.ts`、`e2e/flows/`、`bridge/main.rs` 是這個專案自己的。
 - `feature = "bridge"` 只給 e2e 用，`lib.rs` 的 `compile_error!` 擋住它進正式版。
+
+## CSP
+
+`src-tauri/tauri.conf.json` 的 `app.security.csp` 只放行 app 自己的來源和 Tauri 的 IPC：沒有 `unsafe-inline`、`unsafe-eval`，也沒有任何外部網址。`vite.config.ts` 的 `assetsInlineLimit: 0` 讓 Vite 不把小檔案轉成 `data:` URL，所以 `img-src`、`font-src` 不用放行 `data:`。
+
+- 要載入外部資源時，只把那個網域加進對應的指令，例如頭像 `"img-src": "'self' asset: http://asset.localhost https://avatars.githubusercontent.com"`、外部 API `"connect-src": "'self' ipc: http://ipc.localhost https://api.example.com"`。不要放寬成整個 `https:`。Rust 端（reqwest 等）發的請求不受 CSP 管。
+- 誰會擋：`pnpm e2e:browser` 的 bridge 把同一份 CSP 帶在 `index.html` 的回應上，流程跑完頁面有任何 CSP 違規就判失敗，訊息列出被擋的指令和網址。正式 app（含 CI 的 `e2e-app`）由 Tauri 自己套用。
+- 差別：Tauri 打包時會替 `index.html` 裡寫死的 inline `<script>`、`<style>` 算雜湊加進 CSP，所以這類 inline 在正式 app 照樣會跑，**只有 `e2e:browser` 擋得到**。程式執行時才插進來的 inline script 和外部網址，兩邊都擋。
+- 桌面版 `pnpm tauri dev` 直接載入 Vite 的開發伺服器，不經過 Tauri 的協定，所以開發模式**沒有** CSP（Tauri 的 `devCsp` 只在手機版開發模式生效，範本不設）。CSP 有沒有擋到東西，看 `pnpm e2e:browser`。
 
 ## 換圖示
 

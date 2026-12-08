@@ -50,3 +50,10 @@ node ~/Documents/labs/ai-projects/tauri-template/scripts/new-project.mjs <目標
 2. new-project 試跑（`hardening-demo --name "Hardening Demo"`）：`pnpm build` 過、`pnpm test` 61 個測試、`pnpm test:rust` 16 個測試、`pnpm deny` 全過；已刪掉。舊名稱 grep 命中 3 處都是本來就有的：Home lint 規則引用 kumiko issue 編號（2 處）、PLAN.md「下一階段」提到 kumiko。
 3. 植入錯誤：GPL 的 gtp → `deny` 紅（run 47819521060），revert 綠（run 47819708807）；git 來源的 semver → `deny` 紅（run 47819964758），revert 綠（run 47820137620）；rustc-serialize 0.3.25＋lodash 4.17.20 → 手動觸發 audit，`advisories`、`pnpm-audit` 紅並開 issue #15、#16（run 47820467226），再觸發一次只在同一個 issue 留言（run 47820615614），revert 後綠（run 47820840735）；PR 上同一個植入只紅、不開 issue（run 47820462487）。
 - 沒驗到的：`pnpm tauri dev`（這次沒改到 app）、每週排程真的觸發（要等合進 main 後的週一）。
+
+2026-12-08（Opus 實作，範本強化 ② CSP，PR #17）：
+1. 範本：`pnpm build` 過；`pnpm test` 13 個檔案 74 個測試全過；`pnpm test:rust` 24 個測試全過（含 bridge 的 CSP 單元測試 7 個、header 整合測試 1 個）；`pnpm e2e:browser` 三個流程過，沒有 CSP 違規。
+2. `pnpm tauri dev`：原本跑不起來（有兩個 bin，cargo 不知道要跑哪個），加了 `default-run` 後就能跑。在頁面暫時掛違規監聽，故意載入外部圖片，沒有任何違規，確認桌面版開發模式沒有 CSP，所以不設 `devCsp`。
+3. new-project 試跑（`hardening-demo --name "Hardening Demo"`）：`default-run` 跟著改名；`pnpm build` 過、`pnpm test` 65 個測試、`pnpm test:rust` 24 個測試、`pnpm e2e:browser` 三個流程、`pnpm deny` 全過；已刪掉。
+4. 植入錯誤：`index.html` 的 inline script → 兩個 `test` job 紅，`script-src-elem 擋下 inline`（run 47962946913），revert 後綠（run 47963464128）；`App.tsx` 的外部圖片 → 兩個 `test` job 紅，`img-src 擋下 https://example.com/x.png`（run 47963902756），revert 後綠（run 47964305755）。兩次 `e2e-app` 都是綠的：真 app 的 e2e 不偵測 CSP 違規，而且 Tauri 打包時會替 index.html 的 inline script 算雜湊放行。嚴格 CSP 下 WebView2 沒壞（`e2e-app` 綠）。
+- 沒驗到的：真 app 有沒有真的擋下外部圖片（沒有偵測，只知道流程沒壞）。

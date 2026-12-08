@@ -94,6 +94,11 @@ pnpm tauri dev
 - 只有幾個固定字串的值（例如 `"merge" | "squash"`）用 enum，不要用 `String`：每個成員加 `#[serde(rename = "...")]`，TS 就是字串聯集，傳錯值 `pnpm build` 就擋。很多個的話寫一個 `macro_rules!` 同時產生 rename 和 `as_str()`（Kumiko 的 `src-tauri/src/str_enum.rs`）。
 - 指令參數名不能是 TS 保留字（`new`、`private`、`default` 等），產生的 `bindings.ts` 會編譯失敗；改成 `new_name`、`is_private` 這類名稱。
 - 有 `Option` 欄位的型別，Rust 送出和收進的形狀不同（收進時欄位可以省略），specta 會產生 `X_Serialize`、`X_Deserialize` 兩個型別，`X` 是兩者的聯集。前端讀後端回傳值要用 `X_Serialize`，型別多的話開一個 `src/ipc/types.ts` 統一 `export type { X_Serialize as X } from "./bindings"`。不要用 `disable_serde_phases()` 合併：遇到只有一邊的屬性（例如 `skip_deserializing`）會失敗。
+- 升版：specta、specta-typescript、tauri-specta 都還是 RC，`Cargo.toml` 用 `=` 鎖版本。2026-12-08 查過，最新發布的還是 tauri-specta rc.29；它 main 上的下一版會：
+  - 拿掉 `#[specta::specta]`，指令只要 `#[tauri::command]`，型別改從 Tauri 的指令中繼資料推導，所以要 `tauri >= 2.13` 並開 `specta` feature（[tauri-specta#287](https://github.com/specta-rs/tauri-specta/pull/287)）。升版時刪掉所有 `#[specta::specta]`。
+  - 參數名是 TS 保留字時自動改成安全的名稱，不用再自己避開。
+  - 一個指令最多 16 個參數（原本 10 個）；`Channel<T>` 的型別改用 Rust 送出的形狀。
+  - 升完跑 `pnpm bindings`，看 `bindings.ts` 的 diff 再改前端。
 
 ## 換圖示
 

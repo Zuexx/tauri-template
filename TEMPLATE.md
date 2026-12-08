@@ -57,3 +57,13 @@ node ~/Documents/labs/ai-projects/tauri-template/scripts/new-project.mjs <目標
 3. new-project 試跑（`hardening-demo --name "Hardening Demo"`）：`default-run` 跟著改名；`pnpm build` 過、`pnpm test` 65 個測試、`pnpm test:rust` 24 個測試、`pnpm e2e:browser` 三個流程、`pnpm deny` 全過；已刪掉。
 4. 植入錯誤：`index.html` 的 inline script → 兩個 `test` job 紅，`script-src-elem 擋下 inline`（run 47962946913），revert 後綠（run 47963464128）；`App.tsx` 的外部圖片 → 兩個 `test` job 紅，`img-src 擋下 https://example.com/x.png`（run 47963902756），revert 後綠（run 47964305755）。兩次 `e2e-app` 都是綠的：真 app 的 e2e 不偵測 CSP 違規，而且 Tauri 打包時會替 index.html 的 inline script 算雜湊放行。嚴格 CSP 下 WebView2 沒壞（`e2e-app` 綠）。
 - 沒驗到的：真 app 有沒有真的擋下外部圖片（沒有偵測，只知道流程沒壞）。
+
+2026-12-08（Opus 實作，範本強化 ③ log／panic）：
+1. 範本：`pnpm build` 過；`pnpm test` 14 個檔案 81 個測試全過；`pnpm test:rust` 29 個測試全過（含 `log_policy` 4 個、`panic_log` 整合測試 1 個）；`pnpm e2e:browser` events、fake、smoke、uncaught 四個流程過；`pnpm deny`、`pnpm check` 過。
+2. `pnpm tauri dev`：app 開起來，掛 log plugin 和 panic hook 的 `setup` 沒出錯；啟動時沒有東西寫 log，所以終端機上沒看到 log 行。
+3. new-project 試跑（`hardening-demo --name "Hardening Demo"`）：`pnpm build` 過、`pnpm test` 72 個測試、`pnpm test:rust` 29 個測試、`pnpm e2e:browser` 四個流程、`pnpm deny` 全過；舊名稱 grep 命中 3 處都是本來就有的（同 ①）；已刪掉。
+4. 植入錯誤（本機跑，不推 CI）：
+   - 拿掉 `install_panic_hook()` → `panic_log` 紅：`the log should have the panic and panic-marker-…, got:`（log 是空的）。
+   - `KEEP_OLD_FILES` 改 5 → `log_files_stop_at_5_mb_and_keep_2_old_files` 紅：`left: (5000000, 5) right: (5000000, 2)`。
+   - `main.tsx` 不註冊 `unhandledrejection` → `e2e:browser` 的 uncaught 流程紅：`等不到 git：前端沒接住的錯誤和 Promise 拒絕都要寫進 bridge 的 log（原因：git 在 10000ms 內沒變）`。
+- 沒驗到的：正式版真的寫進系統 log 資料夾、5 MB 輪替（只鎖了設定值，沒寫滿 5 MB 試）；真 app 的 e2e 不跑 uncaught 流程（`home` 是 `null`，跳過）。

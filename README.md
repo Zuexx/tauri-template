@@ -89,7 +89,11 @@ pnpm tauri dev
 - 新增事件：`#[derive(Serialize, Deserialize, Clone, specta::Type, tauri_specta::Event)]` 的 struct，加進 `events.rs` 的 `app_events![...]`（同時註冊給 tauri-specta 和 e2e bridge），後端 `MyEvent(..).emit(&app)`，前端 `events.myEvent.listen(...)`。
 - 指令失敗時 promise 會 reject（`ErrorHandlingMode::Throw`），回傳型別就是成功的值，照一般 `try`／`catch` 處理。
 - `bindings.ts` 和 Rust 對不上時 `pnpm test:rust` 失敗，提示跑 `pnpm bindings`。lint 擋 `bindings.ts` 以外的 `invoke`（`niwa/invoke-only-in-generated`）。
-- `u64`／`i64` 預設不能跨 IPC（JS 的 number 放不下）：數值不會超過 2^53 就加 `#[specta(type = f64)]`，不然改成字串。
+- `u64`／`i64` 預設不能跨 IPC（JS 的 number 放不下）。數值不會超過 2^53 的欄位加 `#[specta(type = specta_typescript::Number)]`（`Option<u64>` 就寫 `Option<specta_typescript::Number>`），會超過就改成字串。不要寫 `type = f64`：serde 會把 NaN 轉成 null，所以 `f64` 匯出成 `number | null`。
+- 指令參數放不了 `#[specta(type = ...)]`（specta 沒有參數層級的覆寫）。參數要傳整數時包一層 `#[serde(transparent)] struct JsNumber(pub u64)`，手寫 `impl specta::Type` 回傳 `specta_typescript::Number` 的定義（寫法見 Kumiko 的 `src-tauri/src/ipc.rs`）。
+- 只有幾個固定字串的值（例如 `"merge" | "squash"`）用 enum，不要用 `String`：每個成員加 `#[serde(rename = "...")]`，TS 就是字串聯集，傳錯值 `pnpm build` 就擋。很多個的話寫一個 `macro_rules!` 同時產生 rename 和 `as_str()`（Kumiko 的 `src-tauri/src/str_enum.rs`）。
+- 指令參數名不能是 TS 保留字（`new`、`private`、`default` 等），產生的 `bindings.ts` 會編譯失敗；改成 `new_name`、`is_private` 這類名稱。
+- 有 `Option` 欄位的型別，Rust 送出和收進的形狀不同（收進時欄位可以省略），specta 會產生 `X_Serialize`、`X_Deserialize` 兩個型別，`X` 是兩者的聯集。前端讀後端回傳值要用 `X_Serialize`，型別多的話開一個 `src/ipc/types.ts` 統一 `export type { X_Serialize as X } from "./bindings"`。不要用 `disable_serde_phases()` 合併：遇到只有一邊的屬性（例如 `skip_deserializing`）會失敗。
 
 ## 換圖示
 

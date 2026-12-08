@@ -67,3 +67,9 @@ node ~/Documents/labs/ai-projects/tauri-template/scripts/new-project.mjs <目標
    - `KEEP_OLD_FILES` 改 5 → `log_files_stop_at_5_mb_and_keep_2_old_files` 紅：`left: (5000000, 5) right: (5000000, 2)`。
    - `main.tsx` 不註冊 `unhandledrejection` → `e2e:browser` 的 uncaught 流程紅：`等不到 git：前端沒接住的錯誤和 Promise 拒絕都要寫進 bridge 的 log（原因：git 在 10000ms 內沒變）`。
 - 沒驗到的：正式版真的寫進系統 log 資料夾、5 MB 輪替（只鎖了設定值，沒寫滿 5 MB 試）；真 app 的 e2e 不跑 uncaught 流程（`home` 是 `null`，跳過）。
+
+2026-12-08（Opus 實作，範本強化 ④ tauri-specta）：
+1. 範本：`pnpm build`、`pnpm lint`、`pnpm lint:rust` 過；`pnpm test` 14 個檔案 81 個測試全過；`pnpm test:rust` 30 個測試全過（含 `bindings_are_fresh`，`write_bindings` 是 `pnpm bindings` 專用、平常 ignored）；`pnpm e2e:browser` events、fake、smoke、uncaught 四個流程過（`events` 證明 `Greeted` 經 tauri-specta 送到畫面）。
+2. new-project 試跑（`hardening-demo --name "Hardening Demo"`）：`pnpm build`、`pnpm lint` 過，`pnpm test` 72 個測試、`pnpm test:rust` 30 個測試（含 `bindings_are_fresh`）全過；產生的 `bindings.ts` 沒有舊名稱，其他舊名稱命中都是本來就有的（Home lint 訊息引用 kumiko issue、PLAN.md）；已刪掉。
+3. 植入錯誤（本機）：`hello` 參數改 `u32` 不跑 `pnpm bindings` → `bindings_are_fresh` 紅；`src/` 手寫 `invoke` → `pnpm lint` 紅（`niwa/invoke-only-in-generated`，`src/ipc/` 裡手寫也紅）；`commands.hello(123)` → `tsc` 紅（TS2345）。
+- 沒驗到的：`pnpm tauri dev`（真 app 的指令和事件由 CI 的 `e2e-app` 驗）。

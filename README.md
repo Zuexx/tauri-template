@@ -22,7 +22,8 @@ pnpm tauri dev
 | `pnpm tauri build` | 在本機打包安裝檔 |
 | `pnpm build` | 型別檢查＋前端建置 |
 | `pnpm test` | 前端單元測試（vitest） |
-| `pnpm test:rust` | 後端測試（cargo test） |
+| `pnpm test:rust` | 後端測試（cargo test），含 `bindings_are_fresh`：`src/ipc/bindings.ts` 和 Rust 對不上就失敗 |
+| `pnpm bindings` | 改了 Rust 指令或事件後重新產生 `src/ipc/bindings.ts`（見「前後端型別」） |
 | `pnpm lint` | ESLint 和 Rust 註解檢查（規則從 Home 的 `lint/niwa/` 同步過來，不要直接改） |
 | `pnpm lint:rust` | clippy，警告就算失敗 |
 | `pnpm deny` | cargo-deny 檢查 Rust 套件的授權、禁用套件、來源（設定在 `src-tauri/deny.toml`；要先 `cargo install cargo-deny --locked`，不在 `pnpm check` 裡） |
@@ -80,6 +81,16 @@ pnpm tauri dev
 - log 一律英文，不經過 `tr`／`tr!`。不要把整個指令的參數寫進 log（可能有密碼或 token），只記需要的欄位。
 - 範本沒有「打開 log 資料夾」的介面，各 app 自己決定要不要做。
 
+## 前後端型別
+
+前端呼叫的指令和收的事件，型別由 [tauri-specta](https://github.com/specta-rs/tauri-specta) 從 Rust 產生到 `src/ipc/bindings.ts`，不手寫 `invoke`。
+
+- 新增指令：函式加 `#[tauri::command]` 和 `#[specta::specta]`，放進 `src-tauri/src/ipc.rs` 的 `collect_commands!`（有 `R: Runtime` 參數的寫 `hello::<$runtime>`），跑 `pnpm bindings`，前端用 `commands.<名稱>(...)`。參數和回傳的型別要 `derive(specta::Type)`。
+- 新增事件：`#[derive(Serialize, Deserialize, Clone, specta::Type, tauri_specta::Event)]` 的 struct，加進 `events.rs` 的 `app_events![...]`（同時註冊給 tauri-specta 和 e2e bridge），後端 `MyEvent(..).emit(&app)`，前端 `events.myEvent.listen(...)`。
+- 指令失敗時 promise 會 reject（`ErrorHandlingMode::Throw`），回傳型別就是成功的值，照一般 `try`／`catch` 處理。
+- `bindings.ts` 和 Rust 對不上時 `pnpm test:rust` 失敗，提示跑 `pnpm bindings`。lint 擋 `bindings.ts` 以外的 `invoke`（`niwa/invoke-only-in-generated`）。
+- `u64`／`i64` 預設不能跨 IPC（JS 的 number 放不下）：數值不會超過 2^53 就加 `#[specta(type = f64)]`，不然改成字串。
+
 ## 換圖示
 
 目前用 create-tauri-app 的預設圖示。準備一張 1024×1024 的 PNG：
@@ -94,13 +105,15 @@ pnpm tauri icon path/to/icon.png
 src/                 前端：React 19 + TypeScript
   App.tsx            示範頁
   i18n.ts, lang.ts   介面語言（tr("中文") 查 locales/en.ts，用法見 docs/i18n.md）
-  ipc/               呼叫後端的唯一入口（invoke 只能寫在這裡）
+  ipc/bindings.ts    tauri-specta 產生的指令和事件（pnpm bindings 重新產生，不要手改）
+  ipc/               其他碰 Tauri API 的地方（@tauri-apps/* 只能在這裡 import）
   hooks/             useEffect 和計時器只能寫在這裡
   uncaught.ts        把沒接住的錯誤寫成英文，送進後端 log
   *.ts / *.test.ts   純邏輯與測試
 src-tauri/src/       後端：Rust
   commands.rs        後端指令（tr!／trf! 讓訊息跟著語言）
-  events.rs          後端送給前端的事件名稱
+  events.rs          後端送給前端的事件
+  ipc.rs             tauri-specta：註冊指令和事件、bindings.ts 的產生設定
   logging.rs         log 設定和 panic hook（見「log」）
   bin/bridge/        e2e:browser 用的後端伺服器
   *_tests.rs         後端測試

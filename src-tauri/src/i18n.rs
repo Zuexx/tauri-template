@@ -11,6 +11,7 @@ pub fn is_english_locale(locale: &str) -> bool {
 }
 
 #[tauri::command]
+#[specta::specta]
 pub fn set_locale(locale: String) {
     EN.store(is_english_locale(&locale), Ordering::Relaxed);
 }

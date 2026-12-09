@@ -9,6 +9,7 @@ node ~/Documents/labs/ai-projects/tauri-template/scripts/new-project.mjs <目標
 ```
 - 目標資料夾的名字就是專案代號（小寫英數與 `-`）；identifier 預設 `dev.zuexx.<代號去掉 ->`。
 - 目標資料夾已存在且不是空的就停止，不覆寫。
+- 只複製範本 `HEAD` 已提交的內容（`git archive`）：範本本機沒追蹤的檔案（`.claude/settings.local.json`、`.decisions/`）和沒提交的改動（例如 HANDOFF.md）不會帶過去。
 - 會換掉 `tauri_template_lib`、`dev.zuexx.tauritemplate`、`Tauri Template`、`tauri-template`，版號歸 `0.1.0-beta.0`，然後 `git init -b main`、`pnpm install`、提交。
 - 換名與複製規則在 `scripts/newProject.ts`，測試在 `scripts/new-project.test.ts`。
 - 開好之後，在 Home 的 AGENTS.md「Other Repos」加一行這個專案的 pointer。

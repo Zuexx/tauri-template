@@ -1,5 +1,3 @@
-// 從範本開新專案：node scripts/new-project.mjs <目標資料夾> --name "<顯示名稱>" [--id <identifier>] [--no-install]
-// 複製範本、換掉名稱、git init、pnpm install、第一次提交。換名邏輯在 newProject.ts（有測試）。
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync, copyFileSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
@@ -31,10 +29,7 @@ const names = { slug, display, identifier: flag("--id") ?? defaultIdentifier(slu
 function copyDir(rel) {
   for (const e of readdirSync(join(TEMPLATE, rel), { withFileTypes: true })) {
     const r = rel ? `${rel}/${e.name}` : e.name;
-    if (!shouldCopy(r)) {
-      // docs/specs、docs/plans 保留空資料夾與 .gitkeep
-      continue;
-    }
+    if (!shouldCopy(r)) continue;
     const from = join(TEMPLATE, r), to = join(dest, r);
     if (e.isDirectory()) { mkdirSync(to, { recursive: true }); copyDir(r); }
     else if (isTextFile(r)) writeFileSync(to, renameText(readFileSync(from, "utf8"), names), { mode: statSync(from).mode });
@@ -46,11 +41,11 @@ mkdirSync(dest, { recursive: true });
 copyDir("");
 rmSync(TEMPLATE, { recursive: true, force: true });
 
-// 版號設回起始值
+const FIRST_VERSION = "0.1.0-beta.0";
 const pkgPath = join(dest, "package.json");
-writeFileSync(pkgPath, readFileSync(pkgPath, "utf8").replace(/("version":\s*)"[^"]*"/, '$1"0.1.0-beta.0"'));
+writeFileSync(pkgPath, readFileSync(pkgPath, "utf8").replace(/("version":\s*)"[^"]*"/, `$1"${FIRST_VERSION}"`));
 const cargoPath = join(dest, "src-tauri", "Cargo.toml");
-writeFileSync(cargoPath, readFileSync(cargoPath, "utf8").replace(/(\[package\][^[]*?\nversion\s*=\s*)"[^"]*"/, '$1"0.1.0-beta.0"'));
+writeFileSync(cargoPath, readFileSync(cargoPath, "utf8").replace(/(\[package\][^[]*?\nversion\s*=\s*)"[^"]*"/, `$1"${FIRST_VERSION}"`));
 
 const run = (cmd, args) => execFileSync(cmd, args, { cwd: dest, stdio: "inherit", shell: process.platform === "win32" && cmd === "pnpm" });
 run("git", ["init", "-b", "main"]);

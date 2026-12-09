@@ -1,7 +1,10 @@
 /// <reference types="node" />
-import { readdirSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { checkSlug, defaultIdentifier, renameText, shouldCopy } from "./newProject";
+import { checkSlug, committedSnapshot, defaultIdentifier, renameText, shouldCopy } from "./newProject";
 
 const names = { slug: "demo-app", display: "Demo App", identifier: "dev.zuexx.demoapp" };
 
@@ -59,5 +62,24 @@ describe("checkSlug／defaultIdentifier", () => {
   });
   it("identifier 預設去掉 -", () => {
     expect(defaultIdentifier("demo-app")).toBe("dev.zuexx.demoapp");
+  });
+});
+
+describe("committedSnapshot", () => {
+  it("只拿範本已提交的內容：本機沒追蹤的檔案和沒提交的改動不會帶進新專案", () => {
+    const repo = mkdtempSync(join(tmpdir(), "template-snapshot-"));
+    const git = (...args: string[]) => execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", ...args], { cwd: repo });
+    git("init", "-q", "-b", "main");
+    writeFileSync(join(repo, "HANDOFF.md"), "committed");
+    git("add", "-A");
+    git("commit", "-q", "-m", "init");
+    writeFileSync(join(repo, "HANDOFF.md"), "local edit");
+    mkdirSync(join(repo, ".claude"));
+    writeFileSync(join(repo, ".claude/settings.local.json"), "{}");
+
+    const snapshot = committedSnapshot(repo);
+
+    expect(readFileSync(join(snapshot, "HANDOFF.md"), "utf8")).toBe("committed");
+    expect(existsSync(join(snapshot, ".claude/settings.local.json"))).toBe(false);
   });
 });

@@ -1,11 +1,11 @@
 // 從範本開新專案：node scripts/new-project.mjs <目標資料夾> --name "<顯示名稱>" [--id <identifier>] [--no-install]
 // 複製範本、換掉名稱、git init、pnpm install、第一次提交。換名邏輯在 newProject.ts（有測試）。
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync, copyFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync, copyFileSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
-import { checkSlug, defaultIdentifier, isTextFile, renameText, shouldCopy } from "./newProject.ts";
+import { checkSlug, committedSnapshot, defaultIdentifier, isTextFile, renameText, shouldCopy } from "./newProject.ts";
 
-const TEMPLATE = resolve(import.meta.dirname, "..");
+const TEMPLATE = committedSnapshot(resolve(import.meta.dirname, ".."));
 
 function stop(msg) {
   console.error(`停止：${msg}`);
@@ -44,6 +44,7 @@ function copyDir(rel) {
 
 mkdirSync(dest, { recursive: true });
 copyDir("");
+rmSync(TEMPLATE, { recursive: true, force: true });
 
 // 版號設回起始值
 const pkgPath = join(dest, "package.json");

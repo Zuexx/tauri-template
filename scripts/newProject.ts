@@ -1,7 +1,4 @@
 import { execFileSync } from "node:child_process";
-import { mkdtempSync } from "node:fs";
-import { tmpdir } from "node:os";
-import { join } from "node:path";
 
 export interface Names {
   slug: string;
@@ -47,9 +44,7 @@ export function isTextFile(path: string): boolean {
   return !/\.(png|ico|icns|jpg|jpeg|gif|woff2?|ttf|zip|exe)$/i.test(path);
 }
 
-export function committedSnapshot(templateDir: string): string {
-  const snapshot = mkdtempSync(join(tmpdir(), "tauri-template-"));
+export function extractCommitted(templateDir: string, emptyDir: string): void {
   const archive = execFileSync("git", ["archive", "--format=tar", "HEAD"], { cwd: templateDir, maxBuffer: 1 << 30 });
-  execFileSync("tar", ["-x", "-f", "-", "-C", snapshot], { input: archive });
-  return snapshot;
+  execFileSync("tar", ["-x", "-f", "-"], { cwd: emptyDir, input: archive });
 }

@@ -1,10 +1,12 @@
 /// <reference types="node" />
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
-import { checkSlug, committedSnapshot, defaultIdentifier, renameText, shouldCopy } from "./newProject";
+import { afterAll, describe, expect, it } from "vitest";
+import { tempDirs } from "../e2e/temp-dirs.ts";
+import { checkSlug, defaultIdentifier, extractCommitted, renameText, shouldCopy } from "./newProject";
+
+const tempDir = tempDirs(afterAll);
 
 const names = { slug: "demo-app", display: "Demo App", identifier: "dev.zuexx.demoapp" };
 
@@ -65,9 +67,9 @@ describe("checkSlug／defaultIdentifier", () => {
   });
 });
 
-describe("committedSnapshot", () => {
+describe("extractCommitted", () => {
   it("只拿範本已提交的內容：本機沒追蹤的檔案和沒提交的改動不會帶進新專案", () => {
-    const repo = mkdtempSync(join(tmpdir(), "template-snapshot-"));
+    const repo = tempDir("template-snapshot-");
     const git = (...args: string[]) => execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", ...args], { cwd: repo });
     git("init", "-q", "-b", "main");
     writeFileSync(join(repo, "HANDOFF.md"), "committed");
@@ -77,7 +79,8 @@ describe("committedSnapshot", () => {
     mkdirSync(join(repo, ".claude"));
     writeFileSync(join(repo, ".claude/settings.local.json"), "{}");
 
-    const snapshot = committedSnapshot(repo);
+    const snapshot = tempDir("template-snapshot-");
+    extractCommitted(repo, snapshot);
 
     expect(readFileSync(join(snapshot, "HANDOFF.md"), "utf8")).toBe("committed");
     expect(existsSync(join(snapshot, ".claude/settings.local.json"))).toBe(false);

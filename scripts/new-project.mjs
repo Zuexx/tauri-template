@@ -1,9 +1,15 @@
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync, copyFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync, copyFileSync } from "node:fs";
 import { basename, join, resolve } from "node:path";
-import { checkSlug, committedSnapshot, defaultIdentifier, isTextFile, renameText, shouldCopy } from "./newProject.ts";
+import { atExit, tempDirs } from "../e2e/temp-dirs.ts";
+import { checkSlug, defaultIdentifier, extractCommitted, isTextFile, renameText, shouldCopy } from "./newProject.ts";
 
-const TEMPLATE = committedSnapshot(resolve(import.meta.dirname, ".."));
+let deleteTemplate;
+const TEMPLATE = tempDirs((clean) => {
+  deleteTemplate = clean;
+  atExit(clean);
+})("tauri-template-");
+extractCommitted(resolve(import.meta.dirname, ".."), TEMPLATE);
 
 function stop(msg) {
   console.error(`停止：${msg}`);
@@ -39,7 +45,7 @@ function copyDir(rel) {
 
 mkdirSync(dest, { recursive: true });
 copyDir("");
-rmSync(TEMPLATE, { recursive: true, force: true });
+deleteTemplate();
 
 const FIRST_VERSION = "0.1.0-beta.0";
 const pkgPath = join(dest, "package.json");
